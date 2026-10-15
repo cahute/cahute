@@ -377,6 +377,20 @@ Link management related function declarations
         explicitely, it allows running multiple shell
         commands on the same connection.
 
+    .. c:macro:: CAHUTE_SERIAL_ALIGN
+
+        If this flag is provided and the underlying protocol implementation
+        supports it, alignment to a known packet start will be done on every
+        packet reception.
+
+        This flag is useful on protocols where the calculator is known to
+        occasionally miss a few bytes on the sent packet, and is used to
+        recover the link as soon as possible, on the second packet after the
+        corrupted packet.
+
+        It currently only has an effect with
+        :ref:`Protocol 7.00 Screenstreaming <protocol-topic-seven-ohp>`.
+
     :param context: Context in which to open the link.
     :param linkp: The pointer to set the opened link to.
     :param flags: The flags to set to the serial link.
@@ -491,6 +505,20 @@ Link management related function declarations
 
         This renders all of the functions from
         :ref:`header-ref-cahute-link-transport` accessible on the created link.
+
+    .. c:macro:: CAHUTE_USB_ALIGN
+
+        If this flag is provided and the underlying protocol implementation
+        supports it, alignment to a known packet start will be done on every
+        packet reception.
+
+        This flag is useful on protocols where the calculator is known to
+        occasionally miss a few bytes on the sent packet, and is used to
+        recover the link as soon as possible, on the second packet after the
+        corrupted packet.
+
+        It currently only has an effect with
+        :ref:`Protocol 7.00 Screenstreaming <protocol-topic-seven-ohp>`.
 
     :param context: Context in which to open the link.
     :param linkp: Pointer to set the opened link to.

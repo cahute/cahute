@@ -119,6 +119,7 @@ typedef void(cahute_progress_func)(
 #define CAHUTE_SERIAL_NOCHECK  0x00200000UL /* Disable initial handshake. */
 #define CAHUTE_SERIAL_NODISC   0x00400000UL /* Disable platform discovery. */
 #define CAHUTE_SERIAL_NOTERM   0x00800000UL /* Disable term handshake. */
+#define CAHUTE_SERIAL_ALIGN    0x01000000UL /* Align on packet reception. */
 
 /* USB flags. */
 
@@ -130,6 +131,7 @@ typedef void(cahute_progress_func)(
 #define CAHUTE_USB_NOPROTO  0x00000040UL /* Open a generic device. */
 #define CAHUTE_USB_SEVEN    0x00000100UL /* Force Prot. 7.00 on serial. */
 #define CAHUTE_USB_CAS300   0x00000200UL /* Force CAS300 on serial. */
+#define CAHUTE_USB_ALIGN    0x00000400UL /* Align on packet reception. */
 
 /* Simple USB filter */
 

@@ -86,6 +86,7 @@
 #define PROTOCOL_FLAG_NOTERM   0x00000200 /* Should not send termination. */
 #define PROTOCOL_FLAG_NODISC   0x00000400 /* Should not run discovery. */
 #define PROTOCOL_FLAG_RECEIVER 0x00000800 /* Act as a receiver. */
+#define PROTOCOL_FLAG_ALIGN    0x00001000 /* Align on packet reception. */
 
 /* Open parameters are defined here rather than in the global internals, in
  * order to make them opaque to platform-specific link opening functions to

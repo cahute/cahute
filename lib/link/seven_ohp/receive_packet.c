@@ -51,13 +51,11 @@ alignment_sequence_count = sizeof(alignment_sequences) / sizeof(char const *);
  * into the data buffer if we have enough capacity in it.
  *
  * @param link Link to use to receive the Protocol 7.00 packet.
- * @param align Whether we should align ourselves. to the beginning of the next
- *        packet, to avoid missing bytes from corrupting the whole connection.
  * @param timeout Timeout before the first byte.
  * @return Cahute error.
  */
 CAHUTE_INTERNAL(int)
-cahute_seven_ohp_receive(cahute_link *link, int align, unsigned long timeout) {
+cahute_seven_ohp_receive(cahute_link *link, unsigned long timeout) {
     struct cahute_seven_ohp_state *state = &link->protocol_state.seven_ohp;
     cahute_u8 buf[50], *data_buf = state->picture_buf;
     size_t data_capacity = state->picture_capacity;
@@ -66,7 +64,7 @@ cahute_seven_ohp_receive(cahute_link *link, int align, unsigned long timeout) {
     int err, is_blit = 0;
     unsigned long blit_x = 0, blit_y = 0;
 
-    if (align) {
+    if (link->protocol_state.seven_ohp.flags & SEVEN_OHP_FLAG_ALIGN) {
         size_t to_complete = 6;
 
         /* We're aligning ourselves to receive a known packet.

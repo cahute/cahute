@@ -44,6 +44,7 @@ struct args {
     char const *loglevel;
 
     /* Connection-related parameters. */
+    unsigned long usb_flags;
     unsigned long serial_flags;
     unsigned long serial_speed;
     char const *serial_name;

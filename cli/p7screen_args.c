@@ -51,6 +51,7 @@ static char const help_message[] =
     "                    parity, and two stop bits.\n"
     "  -z, --zoom <zoom> Change the zoom (1 to 16)\n"
     "                    By default, the zoom will be %d.\n"
+    "  --no-alignment    Disable alignment on packet reception.\n"
     "\n"
     "For guides, topics and reference, consult the documentation:\n"
     "    %s\n"
@@ -80,6 +81,7 @@ static struct long_option const long_options[] = {
     {"com", OPTION_FLAG_PARAMETER_REQUIRED, 'c'},
     {"use", OPTION_FLAG_PARAMETER_REQUIRED, 'U'},
     {"log", OPTION_FLAG_PARAMETER_REQUIRED, 'l'},
+    {"no-alignment", 0, 'A'},
 
     LONG_OPTION_SENTINEL
 };
@@ -101,7 +103,8 @@ int parse_args(int argc, char **argv, struct args *args) {
     /* Default parsed arguments. */
     args->zoom = DEFAULT_ZOOM;
     args->loglevel = NULL;
-    args->serial_flags = 0;
+    args->usb_flags = CAHUTE_USB_ALIGN;
+    args->serial_flags = CAHUTE_SERIAL_ALIGN;
     args->serial_speed = 0;
     args->serial_name = NULL;
 
@@ -158,6 +161,12 @@ int parse_args(int argc, char **argv, struct args *args) {
         case 'l':
             /* -l, --log: set the logging level. */
             args->loglevel = optarg;
+            break;
+
+        case 'A':
+            /* --no-alignment: disable alignment. */
+            args->usb_flags &= ~CAHUTE_USB_ALIGN;
+            args->serial_flags &= ~CAHUTE_SERIAL_ALIGN;
             break;
 
         case GETOPT_FAIL:

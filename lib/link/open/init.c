@@ -908,6 +908,11 @@ cahute_initialize_link_protocol(
             return CAHUTE_ERROR_SIZE;
         }
 
+        seven_ohp_state->flags = 0;
+
+        if (flags & PROTOCOL_FLAG_ALIGN)
+            seven_ohp_state->flags |= SEVEN_OHP_FLAG_ALIGN;
+
         link->data_buffer_capacity -= DEFAULT_PICTURE_BUFFER_SIZE;
         seven_ohp_state->picture_buf =
             &link->data_buffer[link->data_buffer_capacity];

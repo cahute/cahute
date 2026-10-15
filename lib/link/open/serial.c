@@ -114,7 +114,8 @@ cahute_open_serial_link(
             | CAHUTE_SERIAL_PARITY_MASK | CAHUTE_SERIAL_XONXOFF_MASK
             | CAHUTE_SERIAL_DTR_MASK | CAHUTE_SERIAL_RTS_MASK
             | CAHUTE_SERIAL_RECEIVER | CAHUTE_SERIAL_NOCHECK
-            | CAHUTE_SERIAL_NODISC | CAHUTE_SERIAL_NOTERM);
+            | CAHUTE_SERIAL_NODISC | CAHUTE_SERIAL_NOTERM
+            | CAHUTE_SERIAL_ALIGN);
 
     if (unsupported_flags)
         CAHUTE_RETURN_IMPL(
@@ -362,6 +363,8 @@ cahute_open_serial_link(
         init_flags |= PROTOCOL_FLAG_NOTERM;
     if (flags & CAHUTE_SERIAL_RECEIVER)
         init_flags |= PROTOCOL_FLAG_RECEIVER;
+    if (flags & CAHUTE_SERIAL_ALIGN)
+        init_flags |= PROTOCOL_FLAG_ALIGN;
 
     params.context = context;
     params.linkp = linkp;

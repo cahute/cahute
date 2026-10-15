@@ -68,6 +68,13 @@ Available options are the following:
     Having a zoom of N means that a single pixel on the calculator
     will be displayed as an NxN full square on the host.
 
+``--no-alignment``
+    Disable alignment on packet reception.
+
+    This is an advanced option that can help on debugging new features.
+    It is not recommended for general use, since it can lead to the link
+    being irrecoverable due to misalignment.
+
 Invalid options are ignored by p7screen. If an option is provided several time,
 only the latest occurrence will be taken into account.
 

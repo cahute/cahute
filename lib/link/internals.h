@@ -198,12 +198,15 @@ struct cahute_seven_state {
     cahute_u8 raw_device_info[SEVEN_RAW_DEVICE_INFO_BUFFER_SIZE];
 };
 
+#define SEVEN_OHP_FLAG_ALIGN 1 /* Alignment necessary for packet reception. */
+
 /**
  * Protocol 7.00 screenstreaming receiver state.
  *
  * If reception of a frame packet has been successful, the data buffer
  * will contain the frame data.
  *
+ * @property flags Flags.
  * @property last_packet_type Type of the last received packet, or -1 if not
  *           available.
  * @property last_packet_subtype Subtype of the last received packet, if
@@ -219,6 +222,8 @@ struct cahute_seven_state {
  * @property picture_buf Picture buffer.
  */
 struct cahute_seven_ohp_state {
+    unsigned long flags;
+
     int last_packet_type;
     int picture_format;
     int picture_width;

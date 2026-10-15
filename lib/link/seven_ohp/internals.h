@@ -37,7 +37,7 @@
 #define PACKET_TYPE_CHECK 22 /* 0x16 */
 
 CAHUTE_INTERNAL(int)
-cahute_seven_ohp_receive(cahute_link *link, int align, unsigned long timeout);
+cahute_seven_ohp_receive(cahute_link *link, unsigned long timeout);
 
 CAHUTE_INTERNAL(int)
 cahute_seven_ohp_send_basic(

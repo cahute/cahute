@@ -317,7 +317,7 @@ cahute_open_usb_link(
         flags
         & ~(CAHUTE_USB_NOCHECK | CAHUTE_USB_NODISC | CAHUTE_USB_NOTERM
             | CAHUTE_USB_RECEIVER | CAHUTE_USB_OHP | CAHUTE_USB_NOPROTO
-            | CAHUTE_USB_SEVEN | CAHUTE_USB_CAS300);
+            | CAHUTE_USB_SEVEN | CAHUTE_USB_CAS300 | CAHUTE_USB_ALIGN);
     if (unsupported_flags)
         CAHUTE_RETURN_IMPL(
             context,
@@ -390,6 +390,8 @@ cahute_open_usb_link(
         init_flags |= PROTOCOL_FLAG_NODISC;
     if (flags & CAHUTE_USB_RECEIVER)
         init_flags |= PROTOCOL_FLAG_RECEIVER;
+    if (flags & CAHUTE_USB_ALIGN)
+        init_flags |= PROTOCOL_FLAG_ALIGN;
 
     params.context = context;
     params.linkp = linkp;

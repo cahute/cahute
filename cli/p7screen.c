@@ -300,7 +300,8 @@ int main(int ac, char **av) {
         err = cahute_open_simple_usb_link(
             context,
             &link,
-            CAHUTE_USB_RECEIVER | CAHUTE_USB_SEVEN | CAHUTE_USB_OHP
+            args.usb_flags | CAHUTE_USB_RECEIVER | CAHUTE_USB_SEVEN
+                | CAHUTE_USB_OHP
         );
 
     if (err) {

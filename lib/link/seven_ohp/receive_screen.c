@@ -46,7 +46,7 @@ cahute_seven_ohp_receive_screen(
     int err;
 
     while (1) {
-        err = cahute_seven_ohp_receive(link, 1, timeout);
+        err = cahute_seven_ohp_receive(link, timeout);
         switch (err) {
         case CAHUTE_OK:
             /* Continue. */
