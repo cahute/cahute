@@ -59,7 +59,7 @@ cahute_casiolink_receive_packet(
         msg(link->context,
             ll_error,
             "Timeout received while reading the packet type.");
-        return CAHUTE_ERROR_TIMEOUT;
+        return CAHUTE_ERROR_TIMEOUT_START;
     } else if (err)
         return err;
 

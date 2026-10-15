@@ -231,6 +231,10 @@ This data type is final.
 ``DC`` Color Screenshot
 -----------------------
 
+This contains a color screenshot using
+:ref:`format-topic-picture-pixel-customt` or
+:ref:`format-topic-picture-pixel-customtx8`.
+
 Type-specific data for such files are the following:
 
 .. list-table::
@@ -256,22 +260,42 @@ Type-specific data for such files are the following:
       - 8-bit unsigned integer.
     * - 2 (0x02)
       - 1 B
-      - Screenshot format
+      - Start Position (*SP*)
       -
-      - Screenshot format, among the following:
+      - Start position, among the following:
 
         .. list-table::
             :header-rows: 1
 
             * - Value
               - Description
+            * - ``\x00``
+              - Top-left
+            * - ``\x01``
+              - Bottom-left
+            * - ``\x10``
+              - Top-right
             * - ``\x11``
-              - :ref:`format-topic-picture-1bit-multiple-cas50`
+              - Bottom-right
     * - 3 (0x03)
       - 1 B
       - Direction (*DR*)
       -
-      - ``U`` (?)
+      - Direction, among the following:
+
+        .. list-table::
+            :header-rows: 1
+
+            * - Value
+              - Description
+            * - ``U``
+              - Up
+            * - ``D``
+              - Down
+            * - ``L``
+              - Left
+            * - ``R``
+              - Right
     * - 4 (0x04)
       - 1 B
       - Byte Direction
@@ -281,17 +305,15 @@ Type-specific data for such files are the following:
       - 1 B
       - Bit Weight (*BW*)
       -
-      - ``F`` (?)
+      - Either ``F`` (Forward, MSb to LSb) or ``R`` (Reverse, LSb to MSb).
     * - 6 (0x06)
       - 1 B
       - Sheet count
       -
       - Should be set to ``\x03``.
 
-.. todo:: Document the role of the different fields here!
-
-This is followed by 3 data parts, each representing a monochrome picture with
-a one-byte prefix representing the color.
+This is followed by 3 data parts, being the sheets required by the picture
+format.
 
 This data type is final.
 
@@ -299,6 +321,10 @@ This data type is final.
 
 ``DD`` Monochrome Screenshot
 ----------------------------
+
+This contains a monochrome screenshot using
+:ref:`format-topic-picture-pixel-mono1` or
+:ref:`format-topic-picture-pixel-mono1x8`.
 
 Type-specific data for such files are the following:
 
@@ -325,22 +351,42 @@ Type-specific data for such files are the following:
       - 8-bit unsigned integer.
     * - 2 (0x02)
       - 1 B
-      - Screenshot format
+      - Start Position (*SP*)
       -
-      - Screenshot format, among the following:
+      - Start position, among the following:
 
         .. list-table::
             :header-rows: 1
 
             * - Value
               - Description
+            * - ``\x00``
+              - Top-left
+            * - ``\x01``
+              - Bottom-left
             * - ``\x10``
-              - :ref:`format-topic-picture-1bit-cas50`.
+              - Top-right
+            * - ``\x11``
+              - Bottom-right
     * - 3 (0x03)
       - 1 B
       - Direction (*DR*)
       -
-      - ``D`` (?)
+      - Direction, among the following:
+
+        .. list-table::
+            :header-rows: 1
+
+            * - Value
+              - Description
+            * - ``U``
+              - Up
+            * - ``D``
+              - Down
+            * - ``L``
+              - Left
+            * - ``R``
+              - Right
     * - 4 (0x04)
       - 1 B
       - Byte Direction
@@ -350,9 +396,7 @@ Type-specific data for such files are the following:
       - 1 B
       - Bit Weight (*BW*)
       -
-      - ``F`` (?)
-
-.. todo:: Document the role of the different fields here!
+      - Either ``F`` (Forward, MSb to LSb) or ``R`` (Reverse, LSb to MSb).
 
 This is followed by a single data part representing the monochrome picture.
 

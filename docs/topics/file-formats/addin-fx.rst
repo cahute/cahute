@@ -49,7 +49,8 @@ formatted the following way:
       - 68 B
       - Menu Icon
       - Icon to be displayed in the main menu.
-      - Monochrome picture encoded using :ref:`format-topic-picture-1bit`.
+      - Monochrome picture encoded using :ref:`padded 1bpp format
+        <format-topic-picture-pixel-mono1>`.
     * - 112 (0x70)
       - 324 B
       - Reserved

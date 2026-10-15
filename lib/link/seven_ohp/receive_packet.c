@@ -140,7 +140,7 @@ sequence_found:
         if (!memcmp(&buf[1], "TYP01", 5)) {
             width = 128;
             height = 64;
-            format = CAHUTE_PICTURE_FORMAT_1BIT_MONO;
+            format = CAHUTE_PICTURE_PIXEL_MONO1P;
             frame_length = 1024;
         } else if (!memcmp(&buf[1], "TYPZ1", 5) || !memcmp(&buf[1], "TYPZ2", 5)) {
             if (buf[5] == '1') {
@@ -247,17 +247,13 @@ sequence_found:
                  | (cahute_ascii_hex_to_nibble(buf[packet_size - 6]) << 4)
                  | cahute_ascii_hex_to_nibble(buf[packet_size - 5]));
 
-            if (!memcmp(&buf[packet_size - 4], "1RC2", 4)) {
-                format = CAHUTE_PICTURE_FORMAT_16BIT_R5G6B5;
-                expected_size = width * height * 2;
-            } else if (!memcmp(&buf[packet_size - 4], "1RC3", 4)) {
-                format = CAHUTE_PICTURE_FORMAT_4BIT_RGB_PACKED;
-                expected_size = width * height;
-                expected_size = (expected_size >> 1) + (expected_size & 1);
-            } else if (!memcmp(&buf[packet_size - 4], "1RM2", 4)) {
-                format = CAHUTE_PICTURE_FORMAT_1BIT_DUAL;
-                expected_size = ((width >> 3) + !!(width & 7)) * height << 1;
-            } else {
+            if (!memcmp(&buf[packet_size - 4], "1RC2", 4))
+                format = CAHUTE_PICTURE_PIXEL_RGB565;
+            else if (!memcmp(&buf[packet_size - 4], "1RC3", 4))
+                format = CAHUTE_PICTURE_PIXEL_RGBX1111P;
+            else if (!memcmp(&buf[packet_size - 4], "1RM2", 4))
+                format = CAHUTE_PICTURE_PIXEL_GRAYDP;
+            else {
                 msg(link->context,
                     ll_warn,
                     "The following Frame Format was unknown:");
@@ -428,24 +424,15 @@ sequence_found:
             return CAHUTE_ERROR_UNKNOWN;
         }
 
-        if (format == CAHUTE_PICTURE_FORMAT_1BIT_MONO)
-            expected_size = ((width >> 3) + !!(width & 7)) * height;
-        else if (format == CAHUTE_PICTURE_FORMAT_1BIT_DUAL)
-            expected_size = ((width >> 3) + !!(width & 7)) * height * 2;
-        else if (format == CAHUTE_PICTURE_FORMAT_4BIT_RGB_PACKED) {
-            expected_size = width * height;
-            expected_size = (expected_size >> 1) + (expected_size & 1);
-        } else if (format == CAHUTE_PICTURE_FORMAT_16BIT_R5G6B5)
-            expected_size = width * height * 2;
-        else {
-            /* This may be an implementation oversight, it's targeted towards
-             * contributors to this function / protocol :-) */
-            msg(link->context, ll_debug, "Picture type is: %d", format);
-            CAHUTE_RETURN_IMPL(
-                link->context,
-                "No size estimation method for found format."
-            );
-        }
+        err = cahute_get_picture_size(
+            link->context,
+            &expected_size,
+            format,
+            width,
+            height
+        );
+        if (err)
+            return err;
 
         if (expected_size != frame_length) {
             msg(link->context,
@@ -584,6 +571,10 @@ sequence_found:
 
     msg(link->context, ll_debug, "Received the following packet header:");
     mem(link->context, ll_debug, buf, packet_size);
+    msg(link->context,
+        ll_debug,
+        "Decoded as picture format 0x%06X.",
+        state->picture_format);
 
     /* We can now compute the checksum.
      * Note that adding checksums works, i.e.

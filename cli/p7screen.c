@@ -119,20 +119,29 @@ static void scale_up_picture(Uint32 *pixels, int width, int height, int zoom) {
  */
 static int
 display_frame(struct display_cookie *cookie, cahute_frame const *frame) {
-    int width, height, format, zoom, err;
+    int width, height, zoom, check, err;
 
     width = frame->cahute_frame_width;
     height = frame->cahute_frame_height;
-    format = frame->cahute_frame_format;
     zoom = cookie->zoom;
 
-    if (format != CAHUTE_PICTURE_FORMAT_1BIT_MONO
-        && format != CAHUTE_PICTURE_FORMAT_1BIT_MONO_CAS50
-        && format != CAHUTE_PICTURE_FORMAT_1BIT_DUAL
-        && format != CAHUTE_PICTURE_FORMAT_1BIT_TRIPLE_CAS50
-        && format != CAHUTE_PICTURE_FORMAT_4BIT_RGB_PACKED
-        && format != CAHUTE_PICTURE_FORMAT_16BIT_R5G6B5) {
-        fprintf(stderr, "Unsupported format %d.\n", format);
+    err = cahute_can_convert_picture(
+        cookie->context,
+        CAHUTE_PICTURE_PIXEL_XRGB8888,
+        frame->cahute_frame_format,
+        &check
+    );
+    if (err) {
+        fprintf(stderr, "Couldn't check if the frame format was supported.\n");
+        return 1;
+    }
+
+    if (!check) {
+        fprintf(
+            stderr,
+            "Unsupported format 0x%06X.\n",
+            frame->cahute_frame_format
+        );
         return 1;
     }
 
@@ -164,7 +173,8 @@ display_frame(struct display_cookie *cookie, cahute_frame const *frame) {
          * component). */
         cookie->texture = SDL_CreateTexture(
             cookie->renderer,
-            SDL_PIXELFORMAT_XRGB8888,
+            SDL_Swap16BE(0x1234) == 0x3412 ? SDL_PIXELFORMAT_BGRX8888
+                                           : SDL_PIXELFORMAT_XRGB8888,
             SDL_TEXTUREACCESS_STREAMING,
             width * zoom,
             height * zoom
@@ -204,7 +214,7 @@ display_frame(struct display_cookie *cookie, cahute_frame const *frame) {
         err = cahute_convert_picture_from_frame(
             cookie->context,
             texture_pixels,
-            CAHUTE_PICTURE_FORMAT_32BIT_ARGB_HOST,
+            CAHUTE_PICTURE_PIXEL_XRGB8888,
             frame
         );
         if (err) {

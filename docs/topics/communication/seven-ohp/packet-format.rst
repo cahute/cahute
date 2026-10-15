@@ -96,7 +96,7 @@ mode, and are of the following format:
       - 1024 B
       - Frame (*F*)
       - Frame data, as a 128x64 1-bit monochrome picture; see
-        :ref:`format-topic-picture-1bit` for more information.
+        :ref:`format-topic-picture-pixel-mono1` for more information.
       -
 
 .. _protocol-topic-seven-ohp-packet-0B-typz1:
@@ -153,16 +153,12 @@ The frame formats are the following:
 
     * - *FF* field value
       - Format
-      - Expected size
     * - ``1RC2``
-      - :ref:`format-topic-picture-r5g6b5`
-      - ``width * height * 2``
+      - :ref:`format-topic-picture-pixel-rgb565`
     * - ``1RC3``
-      - :ref:`format-topic-picture-4bit-rgb-packed`
-      - ``ceil(width * height / 2)``
+      - :ref:`format-topic-picture-pixel-rgbx1111`
     * - ``1RM2``
-      - :ref:`format-topic-picture-1bit-dual`
-      - ``2 * height * ceil(width / 8)``
+      - :ref:`format-topic-picture-pixel-grayd`
 
 .. _protocol-topic-seven-ohp-packet-0B-typz2:
 

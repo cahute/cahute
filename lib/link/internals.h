@@ -211,8 +211,7 @@ struct cahute_seven_state {
  *           available.
  * @property last_packet_subtype Subtype of the last received packet, if
  *           relevant.
- * @property picture_format Type of the last received picture, as a
- *           ``CAHUTE_PICTURE_FORMAT_*`` constant.
+ * @property picture_format Format of the last received picture.
  * @property picture_width Width of the last picture in pixels, -1
  *           if not relevant.
  * @property picture_height Height of the last picture in pixels, -1

@@ -95,18 +95,15 @@ cahute_cas40_determine_data_description(
 
         desc->flags |= CAHUTE_CASIOLINK_DATA_FLAG_FINAL
                        | CAHUTE_CASIOLINK_DATA_FLAG_NO_LOG;
-        if (!memcmp(&data[5], "\x11UWF\x03", 4)) {
-            desc->last_part_repeat = 3;
-            desc->part_sizes[0] = 1 + ((width >> 3) + !!(width & 7)) * height;
-        }
+        desc->last_part_repeat = 3;
+        desc->part_sizes[0] = 1 + ((width >> 3) + !!(width & 7)) * height;
     } else if (!memcmp(&data[1], "DD", 2)) {
         /* CAS40 Monochrome Screenshot. */
         unsigned int width = data[3], height = data[4];
 
         desc->flags |= CAHUTE_CASIOLINK_DATA_FLAG_FINAL
                        | CAHUTE_CASIOLINK_DATA_FLAG_NO_LOG;
-        if (!memcmp(&data[5], "\x10\x44WF", 4))
-            desc->part_sizes[0] = ((width >> 3) + !!(width & 7)) * height;
+        desc->part_sizes[0] = ((width >> 3) + !!(width & 7)) * height;
     } else if (!memcmp(&data[1], "DM", 2)) {
         /* CAS40 Defined Memories */
         desc->flags |= CAHUTE_CASIOLINK_DATA_FLAG_FINAL;

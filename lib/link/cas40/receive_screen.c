@@ -1,5 +1,5 @@
 /* ****************************************************************************
- * Copyright (C) 2024-2025 Thomas Touhey <thomas@touhey.fr>
+ * Copyright (C) 2024-2026 Thomas Touhey <thomas@touhey.fr>
  *
  * This software is governed by the CeCILL 2.1 license under French law and
  * abiding by the rules of distribution of free software. You can use, modify
@@ -45,94 +45,128 @@ cahute_cas40_receive_screen(
 ) {
     struct cahute_casiolink_data_description desc;
     cahute_u8 *buf = link->data_buffer;
-    size_t sheet_size;
     int err;
 
     do {
         err = cahute_cas40_receive_raw_data(link, header, timeout, &desc);
-        if (err == CAHUTE_ERROR_TIMEOUT_START) {
-            msg(link->context,
-                ll_error,
-                "No data received in a timely matter, exiting.");
-            break;
-        }
-
         if (err)
             return err;
 
-        if (!memcmp(&buf[1], "DD", 2)) {
-            if (!memcmp(&buf[5], "\x10\x44WF", 4))
-                frame->cahute_frame_format =
-                    CAHUTE_PICTURE_FORMAT_1BIT_MONO_CAS50;
-            else
+        if (!memcmp(&buf[1], "DD", 2) || !memcmp(&buf[1], "DC", 2)) {
+            int fmt = 0, height, width, rev;
+            size_t expected_size;
+
+            /* We actually unset the fact that the link is terminated here,
+             * since every DD or DC packet is actually its own exchange. */
+            link->flags &= ~CAHUTE_LINK_FLAG_TERMINATED;
+
+            height = buf[3];
+            width = buf[4];
+
+            if (buf[5] == 0x00 && buf[6] == 'R')
+                fmt |= CAHUTE_PICTURE_DIRECTION_TL;
+            else if (buf[5] == 0x00 && buf[6] == 'D')
+                fmt |= CAHUTE_PICTURE_DIRECTION_LT;
+            else if (buf[5] == 0x01 && buf[6] == 'R')
+                fmt |= CAHUTE_PICTURE_DIRECTION_BL;
+            else if (buf[5] == 0x01 && buf[6] == 'U')
+                fmt |= CAHUTE_PICTURE_DIRECTION_LB;
+            else if (buf[5] == 0x10 && buf[6] == 'L')
+                fmt |= CAHUTE_PICTURE_DIRECTION_TR;
+            else if (buf[5] == 0x10 && buf[6] == 'D')
+                fmt |= CAHUTE_PICTURE_DIRECTION_RT;
+            else if (buf[5] == 0x11 && buf[6] == 'L')
+                fmt |= CAHUTE_PICTURE_DIRECTION_BR;
+            else if (buf[5] == 0x11 && buf[6] == 'U')
+                fmt |= CAHUTE_PICTURE_DIRECTION_RB;
+            else {
+                msg(link->context,
+                    ll_error,
+                    "Unknown picture direction with start pos 0x%02X and "
+                    "direction %c.",
+                    buf[5],
+                    buf[6]);
                 continue;
+            }
 
-            frame->cahute_frame_height = buf[3];
-            frame->cahute_frame_width = buf[4];
-            frame->cahute_frame_data = &buf[40];
-        } else if (!memcmp(&buf[1], "DC", 2)) {
-            if (!memcmp(&buf[5], "\x11UWF\x03", 5)) {
-                size_t expected_size;
-                int first_color, second_color, third_color;
-
-                sheet_size = buf[3] * ((buf[4] >> 3) + !!(buf[4] & 7));
-                expected_size = 40 + (sheet_size + 3) * 3;
-                if (link->data_buffer_size != expected_size) {
-                    msg(link->context,
-                        ll_error,
-                        "Invalid data size %" CAHUTE_PRIuSIZE
-                        " (expected: %" CAHUTE_PRIuSIZE ")",
-                        link->data_buffer_size,
-                        expected_size);
-                    continue;
-                }
-
-                /* Check that the color codes are all known, i.e. that
-                 * they all are between 1 and 4 included. */
-                first_color = buf[41];
-                second_color = buf[44 + sheet_size];
-                third_color = buf[47 + sheet_size + sheet_size];
-
-                if (first_color < 1 || first_color > 4) {
-                    msg(link->context,
-                        ll_warn,
-                        "Unknown color code 0x%02X for sheet 1, skipping.",
-                        first_color);
-                    continue;
-                }
-                if (second_color < 1 || second_color > 4) {
-                    msg(link->context,
-                        ll_warn,
-                        "Unknown color code 0x%02X for sheet 2, skipping.",
-                        second_color);
-                    continue;
-                }
-                if (third_color < 1 || third_color > 4) {
-                    msg(link->context,
-                        ll_warn,
-                        "Unknown color code 0x%02X for sheet 3, skipping.",
-                        third_color);
-                    continue;
-                }
-
-                frame->cahute_frame_format =
-                    CAHUTE_PICTURE_FORMAT_1BIT_TRIPLE_CAS50;
-            } else
+            if (buf[7] != 'W') {
+                msg(link->context, ll_error, "Unknown byte direction.");
+                mem(link->context, ll_error, &buf[7], 1);
                 continue;
+            }
 
-            frame->cahute_frame_height = buf[3];
-            frame->cahute_frame_width = buf[4];
-            frame->cahute_frame_data = &buf[40];
+            if (buf[8] == 'R')
+                rev = 1;
+            else if (buf[8] == 'F')
+                rev = 0;
+            else {
+                msg(link->context, ll_error, "Unknown bit weight %c.", buf[8]);
+                continue;
+            }
+
+            if (buf[5] & 0x10)
+                rev = !rev;
+
+            if (buf[2] != 'C') {
+                switch (fmt) {
+                case CAHUTE_PICTURE_DIRECTION_TL:
+                case CAHUTE_PICTURE_DIRECTION_TR:
+                case CAHUTE_PICTURE_DIRECTION_BL:
+                case CAHUTE_PICTURE_DIRECTION_BR:
+                    fmt |= rev ? CAHUTE_PICTURE_PIXEL_MONO1PR
+                               : CAHUTE_PICTURE_PIXEL_MONO1P;
+                    break;
+
+                default:
+                    fmt |= rev ? CAHUTE_PICTURE_PIXEL_MONO1P8R
+                               : CAHUTE_PICTURE_PIXEL_MONO1P8;
+                }
+            } else {
+                switch (fmt) {
+                case CAHUTE_PICTURE_DIRECTION_TL:
+                case CAHUTE_PICTURE_DIRECTION_TR:
+                case CAHUTE_PICTURE_DIRECTION_BL:
+                case CAHUTE_PICTURE_DIRECTION_BR:
+                    fmt |= rev ? CAHUTE_PICTURE_PIXEL_CUSTOMTPR
+                               : CAHUTE_PICTURE_PIXEL_CUSTOMTP;
+                    break;
+
+                default:
+                    fmt |= rev ? CAHUTE_PICTURE_PIXEL_CUSTOMTP8R
+                               : CAHUTE_PICTURE_PIXEL_CUSTOMTP8;
+                }
+            }
+
+            err = cahute_get_picture_size(
+                link->context,
+                &expected_size,
+                fmt,
+                width,
+                height
+            );
+            if (err)
+                return err;
+
+            if (link->data_buffer_size != 42 + expected_size) {
+                msg(link->context,
+                    ll_error,
+                    "Invalid data size %" CAHUTE_PRIuSIZE
+                    " (expected: %" CAHUTE_PRIuSIZE ")",
+                    link->data_buffer_size,
+                    42 + expected_size);
+                continue;
+            }
+
+            frame->cahute_frame_width = width;
+            frame->cahute_frame_height = height;
+            frame->cahute_frame_format = fmt;
+            frame->cahute_frame_data = &buf[41];
         } else
             continue;
 
         /* Frame is ready! */
         break;
     } while (1);
-
-    /* We actually unset the fact that the link is terminated here, since
-     * every screen is actually its own exchange. */
-    link->flags &= ~CAHUTE_LINK_FLAG_TERMINATED;
 
     return CAHUTE_OK;
 }

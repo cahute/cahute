@@ -422,7 +422,11 @@ set(LIB_SOURCES
     lib/logging.c
     lib/mcs.c
     lib/path.c
-    lib/picture.c
+    lib/picture/blit_picture.c
+    lib/picture/can_convert_picture.c
+    lib/picture/convert_picture.c
+    lib/picture/convert_picture_from_frame.c
+    lib/picture/get_picture_size.c
     lib/text.c
 )
 if(WIN32)
