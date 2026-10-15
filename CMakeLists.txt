@@ -906,8 +906,7 @@ if(INSTALL_RUNTIME_DEPS)
         COMPONENT lib_runtime)
 
     if(USE_SDL AND WIN32)
-        get_target_property(_SDL_DLL SDL3::SDL3 IMPORTED_LOCATION)
-        install(FILES "${_SDL_DLL}"
+        install(FILES "$<TARGET_FILE:SDL3::SDL3-shared>"
             TYPE BIN
             COMPONENT lib_runtime)
     endif()
