@@ -339,7 +339,9 @@ int main(int ac, char **av) {
         cahute_frame *frame;
 
         while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) {
+            if (event.type == SDL_EVENT_QUIT
+                || (event.type == SDL_EVENT_KEY_DOWN
+                    && event.key.key == SDLK_ESCAPE)) {
                 ret = 0;
                 goto end;
             }
