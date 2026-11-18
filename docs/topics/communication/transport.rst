@@ -220,7 +220,7 @@ Custom SCSI commands
 CASIO makes use of the ``C0h`` to ``FFh`` SCSI vendor-specific command range to
 implement its own SCSI commands.
 
-``0xC0``
+``0xC0`` (``C0``)
     This command is a 16-byte command that is run to poll the device's status.
     The command format is the following:
 
@@ -274,7 +274,7 @@ implement its own SCSI commands.
           - Reserved.
           - Set to ``0x00``.
 
-``0xC1``
+``0xC1`` (``C1``)
     This command is a 16-byte long command that is run to read available data.
     The command format is the following:
 
@@ -303,7 +303,7 @@ implement its own SCSI commands.
 
     The command prompts the device to answer with the requested data.
 
-``0xC2``
+``0xC2`` (``C2``)
     This command is a 16-byte long command that is run to write data to the
     calculator. The command format is the following:
 
