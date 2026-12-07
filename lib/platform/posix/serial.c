@@ -96,12 +96,18 @@ cahute_receive_on_posix_serial_link(
             return CAHUTE_ERROR_TIMEOUT;
 
         default:
-            msg(context,
-                ll_error,
-                "An error occurred while calling select() %s (%d)",
-                strerror(errno),
-                errno);
-            return CAHUTE_ERROR_UNKNOWN;
+            switch (errno) {
+            case EINTR:
+                return CAHUTE_ERROR_ABORT;
+
+            default:
+                msg(context,
+                    ll_error,
+                    "An error occurred while calling select() %s (%d)",
+                    strerror(errno),
+                    errno);
+                return CAHUTE_ERROR_UNKNOWN;
+            }
         }
     }
 
