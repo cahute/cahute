@@ -7,6 +7,7 @@ collaboration efficiently.
 .. toctree::
     :maxdepth: 2
 
+    project/legal
     project/governance
     project/versioning
     project/contribution-style

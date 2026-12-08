@@ -38,7 +38,7 @@ topics describing the projects in other communities.
 
 The project's code and documentation contents are licensed under CeCILL_
 version 2.1 as distributed by the CEA, CNRS and Inria on
-`cecill.info <CeCILL_>`_.
+`cecill.info <CeCILL_>`_; see :ref:`project-topic-legal` for more information.
 
 This documentation is organized using `Diátaxis`_' structure.
 
