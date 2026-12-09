@@ -55,6 +55,7 @@ stages:
         CAHUTE_CLI_PIE: "ON"
         CAHUTE_INSTALL_UDEVDIR: "/usr/lib/udev"
         CAHUTE_SHARED: "ON"
+        CAHUTE_SHARED_EXECUTABLE: "ON"
         CAHUTE_UDEV: "ON"
         CAHUTE_UDEV_GROUP: "dialout"
         # CPackRPM has this weird requirement that the original path must be

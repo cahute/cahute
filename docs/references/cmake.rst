@@ -206,6 +206,17 @@ The following variables are specific to Cahute.
     By default, this is enabled on :ref:`feature-topic-system-win32`, and
     disabled on all others.
 
+.. _cmake-ref-setting-cahute-shared-executable:
+
+``CAHUTE_SHARED_EXECUTABLE``
+    Install the shared library with executable permissions, i.e. ``0755``
+    instead of ``0644``.
+
+    This is only used if :ref:`CAHUTE_SHARED <cmake-ref-setting-cahute-shared>`
+    is enabled.
+
+    By default, this is disabled on all platforms.
+
 .. _cmake-ref-setting-cahute-static:
 
 ``CAHUTE_STATIC``

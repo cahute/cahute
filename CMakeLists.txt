@@ -95,6 +95,9 @@ endif()
 set(CAHUTE_SHARED ${_DEFAULT_SHARED} CACHE BOOL
     "Enable compiling the library as shared?")
 
+set(CAHUTE_SHARED_EXECUTABLE OFF CACHE BOOL
+    "Install the shared library with executable permissions?")
+
 set(CAHUTE_STATIC ON CACHE BOOL
     "Enable compiling the library as position-dependent static?")
 
@@ -723,9 +726,15 @@ if(CAHUTE_SHARED)
         list(APPEND CAHUTE_PKGCONF_PROVIDES "cahute-${PROJECT_VERSION_PUBLIC}")
     endif()
 
+    set(CAHUTE_SHARED_PERMISSIONS
+        OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ)
+    if(CAHUTE_SHARED_EXECUTABLE)
+        list(APPEND CAHUTE_SHARED_PERMISSIONS
+            OWNER_EXECUTE GROUP_EXECUTE WORLD_EXECUTE)
+    endif()
+
     install(TARGETS cahute-shared
-        PERMISSIONS
-            OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ
+        PERMISSIONS ${CAHUTE_SHARED_PERMISSIONS}
         RUNTIME
             COMPONENT lib_runtime
         LIBRARY
@@ -1147,9 +1156,14 @@ set(CPACK_RPM_PACKAGE_RELEASE_DIST ON)
 set(CPACK_RPM_INSTALL_WITH_EXEC ON)
 
 # __brp_strip_static_archive defined to nil to keep debuginfo on static lib.
-# __brp_elfperms defined not to update the +x bit on shared libraries.
 set(CPACK_RPM_SPEC_MORE_DEFINE
-    "%define __brp_strip_static_archive %{nil}\n%define __brp_elfperms %{nil}")
+    "%define __brp_strip_static_archive %{nil}")
+
+if(CAHUTE_SHARED_EXECUTABLE)
+    # brp-elfperms removes the +x bit on shared libraries.
+    # By setting it to nil, we keep it.
+    string(APPEND CPACK_RPM_SPEC_MORE_DEFINE "\n%define __brp_elfperms %{nil}")
+endif()
 
 unset(CPACK_RPM_LIB_DEV_USER_FILELIST)
 if(CAHUTE_STATIC)
