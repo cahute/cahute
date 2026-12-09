@@ -1036,7 +1036,10 @@ cpack_add_component(cli_xfer9860
 set(CPACK_DEB_COMPONENT_INSTALL ON)
 set(CPACK_DEBIAN_PACKAGE_SOURCE "cahute")
 set(CPACK_DEBIAN_FILE_NAME "DEB-DEFAULT")
-set(CPACK_DEBIAN_PACKAGE_CONTROL_STRICT_PERMISSION ON)
+# CPack 4.x adds +x on triggers, which lintian flags as the following error:
+#   control-file-has-bad-permissions 0755 != 0644 [triggers]
+# By unsetting this variable, we prevent the DEB generator from doing this.
+unset(CPACK_DEBIAN_PACKAGE_CONTROL_STRICT_PERMISSION)
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS OFF)
 set(CPACK_DEBIAN_PACKAGE_GENERATE_SHLIBS OFF)
 set(CPACK_DEBIAN_PACKAGE_GENERATE_SHLIBS_POLICY ">=")
@@ -1054,6 +1057,7 @@ set(CPACK_DEBIAN_UDEV_PACKAGE_NAME "libcahute-udev")
 # Section inspired by bilibop-udev and hdmi2usb-udev.
 set(CPACK_DEBIAN_UDEV_PACKAGE_SECTION "admin")
 set(CPACK_DEBIAN_UDEV_PACKAGE_ARCHITECTURE all)
+set(CPACK_DEBIAN_UDEV_PACKAGE_CONTROL_STRICT_PERMISSION ON)
 set(CPACK_DEBIAN_UDEV_PACKAGE_CONTROL_EXTRA
     "${CMAKE_CURRENT_SOURCE_DIR}/debian/udev/postinst;${CMAKE_CURRENT_SOURCE_DIR}/debian/udev/postrm")
 
