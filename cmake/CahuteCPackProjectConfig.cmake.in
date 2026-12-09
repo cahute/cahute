@@ -1,0 +1,48 @@
+if(DEFINED CPACK_SOURCE_INSTALLED_DIRECTORIES)
+    return()
+endif()
+
+set(PROJECT_VERSION "@PROJECT_VERSION@")
+set(PROJECT_VERSION_PUBLIC "@PROJECT_VERSION_PUBLIC@")
+
+# CAHUTE_PACKAGE_DEPENDENCY is referenced by:
+# * DEPENDS/REQUIRES variables, we'll evaluate them a bit later in the file.
+# * shlibs file for Debian packages as a template variable.
+set(CAHUTE_PACKAGE_DEPENDENCY ">= ${PROJECT_VERSION}")
+
+if(@CAHUTE_GIT@)
+    include("@CMAKE_CURRENT_SOURCE_DIR@/cmake/CahuteVersionData.cmake")
+    cahute_get_git_info("@CMAKE_CURRENT_SOURCE_DIR@" "${PROJECT_VERSION}")
+
+    if(DEFINED CAHUTE_GIT_COMMIT
+       AND NOT "${CAHUTE_GIT_COMMIT}" STREQUAL ""
+       AND NOT CAHUTE_GIT_TAGGED)
+        string(SUBSTRING "${CAHUTE_GIT_COMMIT}" 0 7 SHORT_COMMIT)
+        set(PROJECT_VERSION
+            "${PROJECT_VERSION}+git${CAHUTE_GIT_DATE}.${SHORT_COMMIT}")
+
+        # Snapshot packages must only be installed with packages built
+        # from the same commit.
+        set(CAHUTE_PACKAGE_DEPENDENCY "= ${PROJECT_VERSION}")
+    endif()
+endif()
+
+# Override the variables defined in the main CMake config with the new values.
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_PACKAGE_FILE_NAME
+    "${CPACK_PACKAGE_NAME}-${CPACK_PACKAGE_VERSION}-${CPACK_SYSTEM_NAME}")
+
+get_cmake_property(CAHUTE_CPACK_VARIABLES VARIABLES)
+foreach(VAR IN LISTS CAHUTE_CPACK_VARIABLES)
+    if(VAR MATCHES "^CPACK_(DEBIAN|RPM)_.*_PACKAGE_(DEPENDS|REQUIRES)$")
+        string(CONFIGURE "${${VAR}}" ${VAR} @ONLY)
+    endif()
+endforeach()
+
+# The shlibs file of the runtime library package depends on the
+# package version, hence it is generated here.
+configure_file(
+    "@CMAKE_CURRENT_SOURCE_DIR@/debian/runtime/shlibs.in"
+    "@CMAKE_CURRENT_BINARY_DIR@/debian/runtime/shlibs"
+    @ONLY
+)

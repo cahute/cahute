@@ -145,6 +145,10 @@ The following variables are specific to Cahute.
     * :c:macro:`CAHUTE_GIT_TAGGED`;
     * :c:macro:`CAHUTE_GIT_DIRTY`.
 
+    If the source directory is a git repository and the current commit
+    is not tagged, the version of the packages will have a nightly/git suffix,
+    e.g. ``+git20261103.ab26741``.
+
     This is enabled by default.
 
 .. _cmake-ref-setting-cahute-install-udevdir:

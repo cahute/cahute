@@ -589,8 +589,8 @@ add_custom_command(
         -DPROJECT_VERSION_MAJOR="${PROJECT_VERSION_MAJOR}"
         -DPROJECT_VERSION_MINOR="${PROJECT_VERSION_MINOR}"
         -DPROJECT_HOMEPAGE_URL="${PROJECT_HOMEPAGE_URL}"
-        -P misc/CahuteConfig.cmake
-    DEPENDS include/cahute/config.h.in misc/CahuteConfig.cmake
+        -P cmake/CahuteConfig.cmake
+    DEPENDS include/cahute/config.h.in cmake/CahuteConfig.cmake
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
@@ -613,6 +613,8 @@ install(
 add_custom_command(
     OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/common/version_data.h"
     COMMAND ${CMAKE_COMMAND}
+        "-DCAHUTE_GENERATE_VERSION_DATA=ON"
+        "-DCAHUTE_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
         "-DCAHUTE_GIT=${CAHUTE_GIT}"
         "-DCAHUTE_GIT_CACHE_PATH=${CMAKE_CURRENT_BINARY_DIR}/git-hash.txt"
         "-DCAHUTE_VERSION_DATA_BUILD_PATH=${CMAKE_CURRENT_BINARY_DIR}/common/version_data.h"
@@ -621,8 +623,8 @@ add_custom_command(
         "-DPROJECT_VERSION_MINOR=${PROJECT_VERSION_MINOR}"
         "-DPROJECT_HOMEPAGE_URL=${PROJECT_HOMEPAGE_URL}"
         "-DCAHUTE_REPORT_URL=${CAHUTE_REPORT_URL}"
-        -P misc/CahuteVersionData.cmake
-    DEPENDS common/version_data.h.in misc/CahuteVersionData.cmake
+        -P cmake/CahuteVersionData.cmake
+    DEPENDS common/version_data.h.in cmake/CahuteVersionData.cmake
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
@@ -932,6 +934,14 @@ set(CPACK_PACKAGE_CONTACT "${PROJECT_CONTACT}")
 # parasite our components' descriptions.
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+
+configure_file(
+    cmake/CahuteCPackProjectConfig.cmake.in
+    CahuteCPackProjectConfig.cmake
+    @ONLY
+)
+set(CPACK_PROJECT_CONFIG_FILE
+    "${CMAKE_CURRENT_BINARY_DIR}/CahuteCPackProjectConfig.cmake")
 set(CPACK_PACKAGE_ICON "${CMAKE_CURRENT_SOURCE_DIR}/misc/cahute.bmp")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.txt")
 if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
@@ -1050,7 +1060,7 @@ set(CPACK_DEBIAN_UDEV_PACKAGE_CONTROL_EXTRA
 set(DEB_LIB_RUNTIME_DEPS "libc6 (>=2.31)")
 if(CAHUTE_UDEV)
     list(APPEND DEB_LIB_RUNTIME_DEPS
-        "libcahute-udev (>=${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR})")
+        "libcahute-udev (@CAHUTE_PACKAGE_DEPENDENCY@)")
 endif()
 
 if(USE_LIBUSB)
@@ -1059,19 +1069,18 @@ endif()
 
 list(JOIN DEB_LIB_RUNTIME_DEPS ", " DEB_LIB_RUNTIME_DEPS_JOINED)
 
-configure_file(debian/runtime/shlibs.in debian/runtime/shlibs ESCAPE_QUOTES @ONLY)
-
 set(CPACK_DEBIAN_LIB_RUNTIME_PACKAGE_NAME
     "libcahute${PROJECT_VERSION_PUBLIC}")
 set(CPACK_DEBIAN_LIB_RUNTIME_PACKAGE_DEPENDS "${DEB_LIB_RUNTIME_DEPS_JOINED}")
 set(CPACK_DEBIAN_LIB_RUNTIME_PACKAGE_SECTION libs)
+# `debian/runtime/shlibs` is generated at packaging time.
 set(CPACK_DEBIAN_LIB_RUNTIME_PACKAGE_CONTROL_EXTRA
     "${CMAKE_CURRENT_SOURCE_DIR}/debian/runtime/triggers;${CMAKE_CURRENT_BINARY_DIR}/debian/runtime/shlibs")
 
 set(DEB_RUNTIME_DEP "\
 libc6 (>=2.31), \
 ${CPACK_DEBIAN_LIB_RUNTIME_PACKAGE_NAME} \
-(>=${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR})")
+(@CAHUTE_PACKAGE_DEPENDENCY@)")
 
 set(CPACK_DEBIAN_LIB_DEV_PACKAGE_NAME libcahute-dev)
 set(CPACK_DEBIAN_LIB_DEV_PACKAGE_DEPENDS ${DEB_RUNTIME_DEP})
@@ -1161,7 +1170,7 @@ set(CPACK_RPM_LIB_DEV_PACKAGE_NAME "cahute-devel")
 set(CPACK_RPM_LIB_DEV_PACKAGE_SUMMARY
     "Development files for the calculator communication library")
 set(CPACK_RPM_LIB_DEV_PACKAGE_REQUIRES
-    "cahute-libs >= ${PROJECT_VERSION}")
+    "cahute-libs @CAHUTE_PACKAGE_DEPENDENCY@")
 if(CAHUTE_PKGCONF_PROVIDES)
     list(JOIN
         CAHUTE_PKGCONF_PROVIDES
@@ -1175,31 +1184,31 @@ set(CPACK_RPM_CLI_CAS_PACKAGE_NAME "cas")
 set(CPACK_RPM_CLI_CAS_PACKAGE_SUMMARY
     "CASIO calculator communication utility")
 set(CPACK_RPM_CLI_CAS_PACKAGE_REQUIRES
-    "cahute-libs >= ${PROJECT_VERSION}")
+    "cahute-libs @CAHUTE_PACKAGE_DEPENDENCY@")
 
 set(CPACK_RPM_CLI_P7_PACKAGE_NAME "p7")
 set(CPACK_RPM_CLI_P7_PACKAGE_SUMMARY
     "Protocol 7 communication utility for CASIO calculators")
 set(CPACK_RPM_CLI_P7_PACKAGE_REQUIRES
-    "cahute-libs >= ${PROJECT_VERSION}")
+    "cahute-libs @CAHUTE_PACKAGE_DEPENDENCY@")
 
 set(CPACK_RPM_CLI_P7OS_PACKAGE_NAME "p7os")
 set(CPACK_RPM_CLI_P7OS_PACKAGE_SUMMARY
     "Operating system transfer utility for CASIO calculators")
 set(CPACK_RPM_CLI_P7OS_PACKAGE_REQUIRES
-    "cahute-libs >= ${PROJECT_VERSION}")
+    "cahute-libs @CAHUTE_PACKAGE_DEPENDENCY@")
 
 set(CPACK_RPM_CLI_P7SCREEN_PACKAGE_NAME "p7screen")
 set(CPACK_RPM_CLI_P7SCREEN_PACKAGE_SUMMARY
     "Screen capture utility for CASIO calculators")
 set(CPACK_RPM_CLI_P7SCREEN_PACKAGE_REQUIRES
-    "cahute-libs >= ${PROJECT_VERSION}")
+    "cahute-libs @CAHUTE_PACKAGE_DEPENDENCY@")
 
 set(CPACK_RPM_CLI_XFER9860_PACKAGE_NAME "xfer9860")
 set(CPACK_RPM_CLI_XFER9860_PACKAGE_SUMMARY
     "File transfer utility for CASIO 9860-series calculators")
 set(CPACK_RPM_CLI_XFER9860_PACKAGE_REQUIRES
-    "cahute-libs >= ${PROJECT_VERSION}")
+    "cahute-libs @CAHUTE_PACKAGE_DEPENDENCY@")
 
 if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
     set(CPACK_RPM_DEBUGINFO_PACKAGE ON)
