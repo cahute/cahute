@@ -1078,8 +1078,15 @@ set(CPACK_DEBIAN_LIB_RUNTIME_PACKAGE_NAME
 set(CPACK_DEBIAN_LIB_RUNTIME_PACKAGE_DEPENDS "${DEB_LIB_RUNTIME_DEPS_JOINED}")
 set(CPACK_DEBIAN_LIB_RUNTIME_PACKAGE_SECTION libs)
 # `debian/runtime/shlibs` is generated at packaging time.
+# We also want to force permissions to be 0644 instead of whatever it is
+# in the source tree.
+configure_file(
+    debian/runtime/triggers debian/runtime/triggers
+    COPYONLY
+    FILE_PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ
+)
 set(CPACK_DEBIAN_LIB_RUNTIME_PACKAGE_CONTROL_EXTRA
-    "${CMAKE_CURRENT_SOURCE_DIR}/debian/runtime/triggers;${CMAKE_CURRENT_BINARY_DIR}/debian/runtime/shlibs")
+    "${CMAKE_CURRENT_BINARY_DIR}/debian/runtime/triggers;${CMAKE_CURRENT_BINARY_DIR}/debian/runtime/shlibs")
 
 set(DEB_RUNTIME_DEP "\
 libc6 (>=2.31), \

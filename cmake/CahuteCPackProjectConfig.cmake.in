@@ -41,8 +41,11 @@ endforeach()
 
 # The shlibs file of the runtime library package depends on the
 # package version, hence it is generated here.
+# Also, same as triggers, permissions could be wonky in the source tree,
+# we want to force shlibs to have 0644 permissions.
 configure_file(
     "@CMAKE_CURRENT_SOURCE_DIR@/debian/runtime/shlibs.in"
     "@CMAKE_CURRENT_BINARY_DIR@/debian/runtime/shlibs"
     @ONLY
+    FILE_PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ
 )
