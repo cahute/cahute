@@ -155,6 +155,7 @@ build (x86_64-pc-linux-gnu, fedora):
     extends: .build (fedora)
     image: registry.gitlab.com/cahute/docker-images/x86_64-pc-linux-gnu:latest
     variables:
+        CMAKE_INSTALL_LIBDIR: "lib64"
         CPACK_RPM_PACKAGE_ARCHITECTURE: x86_64
 
 build (x86_64-pc-linux-gnu, arch):
@@ -185,6 +186,7 @@ build (aarch64-pc-linux-gnu, fedora):
     extends: .build (fedora)
     image: registry.gitlab.com/cahute/docker-images/aarch64-pc-linux-gnu:latest
     variables:
+        CMAKE_INSTALL_LIBDIR: "lib64"
         CPACK_RPM_PACKAGE_ARCHITECTURE: aarch64
 
 build (powerpc64le-pc-linux-gnu, debian):
