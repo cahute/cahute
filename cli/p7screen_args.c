@@ -125,7 +125,7 @@ int parse_args(int argc, char **argv, struct args *args) {
 
         case 'v':
             /* -v, --version: display the version message and quit. */
-            print_version_message("p7os", NULL);
+            print_version_message("p7screen", NULL);
             return 0;
 
         case 'c':
