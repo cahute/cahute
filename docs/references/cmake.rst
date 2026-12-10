@@ -158,13 +158,23 @@ The following variables are specific to Cahute.
     Whether to produce nightly packages.
 
     If enabled, the version of the packages will have a nightly/git suffix,
-    e.g. ``+git20261103.ab26741``, and packages depending on each other will
+    e.g. ``+git202612312359.abcdefg``, and packages depending on each other will
     require the exact same version, instead of the same version or later.
 
     This requires :ref:`CAHUTE_GIT <cmake-ref-setting-cahute-git>` to be
     enabled, and the source directory to be a git repository.
 
     This is disabled by default.
+
+.. _cmake-ref-setting-cahute-nightly-date:
+
+``CAHUTE_NIGHTLY_DATE``
+    Optional ISO 8601 UTC date and time to use to generate the nightly
+    version number, if :ref:`CAHUTE_NIGHTLY <cmake-ref-setting-cahute-nightly>`
+    is enabled.
+
+    By default, the date and time used in the nightly version number
+    is the current date and time when packaging.
 
 .. _cmake-ref-setting-cahute-pie:
 

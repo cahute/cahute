@@ -5,7 +5,6 @@ function(cahute_get_git_info SOURCE_DIR PROJECT_VERSION)
     set(CAHUTE_GIT_HASH "not-versioned")
     set(CAHUTE_GIT_HASH "${CAHUTE_GIT_HASH}" PARENT_SCOPE)
     unset(CAHUTE_GIT_COMMIT)
-    unset(CAHUTE_GIT_DATE)
     unset(CAHUTE_GIT_BRANCH)
     unset(CAHUTE_GIT_TAGS)
     unset(CAHUTE_GIT_TAGGED)
@@ -27,16 +26,6 @@ function(cahute_get_git_info SOURCE_DIR PROJECT_VERSION)
         )
         if(CAHUTE_GIT_RET EQUAL 0)
             set(CAHUTE_GIT_COMMIT ${CAHUTE_GIT_COMMIT} PARENT_SCOPE)
-
-            execute_process(
-                COMMAND
-                    ${CMAKE_COMMAND} -E env TZ=UTC
-                    ${GIT_EXECUTABLE} -C "${SOURCE_DIR}" --git-dir=.git
-                    log -1 --date=format-local:%Y%m%d --format=%cd
-                OUTPUT_VARIABLE CAHUTE_GIT_DATE
-                OUTPUT_STRIP_TRAILING_WHITESPACE
-            )
-            set(CAHUTE_GIT_DATE ${CAHUTE_GIT_DATE} PARENT_SCOPE)
 
             execute_process(
                 COMMAND

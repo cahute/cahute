@@ -21,9 +21,17 @@ if(@CAHUTE_NIGHTLY@)
             "retrieved.")
     endif()
 
+    # The timestamp must be the same for all packages built from the same
+    # commit, including arch-independent packages built on several
+    # architectures, hence CAHUTE_NIGHTLY_DATE taking precedence.
+    set(NIGHTLY_TIMESTAMP "@CAHUTE_NIGHTLY_TIMESTAMP@")
+    if("${NIGHTLY_TIMESTAMP}" STREQUAL "")
+        string(TIMESTAMP NIGHTLY_TIMESTAMP "%Y%m%d%H%M" UTC)
+    endif()
+
     string(SUBSTRING "${CAHUTE_GIT_COMMIT}" 0 7 SHORT_COMMIT)
     set(PROJECT_VERSION
-        "${PROJECT_VERSION}+git${CAHUTE_GIT_DATE}.${SHORT_COMMIT}")
+        "${PROJECT_VERSION}+git${NIGHTLY_TIMESTAMP}.${SHORT_COMMIT}")
 
     # Snapshot packages must only be installed with packages built
     # from the same commit.

@@ -32,6 +32,7 @@ stages:
     variables:
         CMAKE_BUILD_TYPE: "Release"
         CAHUTE_CLI_EXPERIMENTAL: "ON"
+        CAHUTE_NIGHTLY_DATE: "$CI_PIPELINE_CREATED_AT"
     artifacts:
         paths:
             - build

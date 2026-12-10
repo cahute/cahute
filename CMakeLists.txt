@@ -75,6 +75,23 @@ if(CAHUTE_NIGHTLY AND NOT CAHUTE_GIT)
     message(FATAL_ERROR "CAHUTE_NIGHTLY requires CAHUTE_GIT to be enabled.")
 endif()
 
+set(CAHUTE_NIGHTLY_DATE "" CACHE STRING
+    "Date and time to use in nightly versions?")
+
+# CAHUTE_NIGHTLY_TIMESTAMP is CAHUTE_NIGHTLY_DATE in YYYYMMDDhhmm format,
+# as used in nightly versions. If empty, the packaging time is used.
+set(CAHUTE_NIGHTLY_TIMESTAMP "")
+if("${CAHUTE_NIGHTLY_DATE}" STREQUAL "")
+elseif("${CAHUTE_NIGHTLY_DATE}" MATCHES
+    "^([0-9][0-9][0-9][0-9])-([0-9][0-9])-([0-9][0-9])[T ]([0-9][0-9]):([0-9][0-9])(:[0-9][0-9](\\.[0-9]+)?)?(Z|[+-]00:?00)$")
+    set(CAHUTE_NIGHTLY_TIMESTAMP
+        "${CMAKE_MATCH_1}${CMAKE_MATCH_2}${CMAKE_MATCH_3}${CMAKE_MATCH_4}${CMAKE_MATCH_5}")
+else()
+    message(FATAL_ERROR
+        "CAHUTE_NIGHTLY_DATE must be an ISO 8601 date and time in UTC, "
+        "e.g. \"2026-12-31T23:59:59Z\", got \"${CAHUTE_NIGHTLY_DATE}\".")
+endif()
+
 set(CAHUTE_PIE OFF CACHE BOOL
     "Enable compiling the static library and CLI utilities as position-independent?")
 
