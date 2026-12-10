@@ -969,7 +969,7 @@ if(CAHUTE_UDEV)
     set(COMP_UDEV_DEP "udev")
     cpack_add_component(udev
         DISPLAY_NAME "libcahute device access"
-        DESCRIPTION "udev rules for interacting with CASIO calculators.\nThis package provides udev rules for CASIO calculators over USB."
+        DESCRIPTION "udev rules for interacting with CASIO calculators\nThis package provides udev rules for CASIO calculators over USB."
         INSTALL_TYPES full dev min)
 endif()
 cpack_add_component(lib_runtime
