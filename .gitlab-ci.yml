@@ -412,3 +412,73 @@ publish source:
             $CAHUTE_FTP_UPLOAD_PATH/releases
     dependencies:
         - package source
+
+publish debian packages:
+    stage: publish
+    rules:
+        - if: $CI_COMMIT_BRANCH == "develop"
+          variables:
+              CAHUTE_PULP_DEB_DISTRIBUTION: "nightly"
+        - if: $CI_COMMIT_TAG
+          variables:
+              CAHUTE_PULP_DEB_DISTRIBUTION: "stable"
+    image: registry.gitlab.com/cahute/docker-images/pulp-cli:latest
+    before_script:
+        - >
+            pulp config create
+            --base-url "$CAHUTE_PULP_BASE_URL"
+            --username "$CAHUTE_PULP_USERNAME"
+            --password "$CAHUTE_PULP_PASSWORD"
+    script:
+        - |
+          for DEB in build/*.deb; do
+              pulp deb content -t package upload \
+                  --file "$DEB" \
+                  --repository "$CAHUTE_PULP_DEB_REPOSITORY" \
+                  --distribution "$CAHUTE_PULP_DEB_DISTRIBUTION" \
+                  --component main \
+                  || exit 1
+          done
+        - >
+            pulp deb publication create
+            --repository "$CAHUTE_PULP_DEB_REPOSITORY"
+    dependencies:
+        - package for debian (amd64)
+        #- package for debian (i386)
+        - package for debian (armhf)
+        - package for debian (arm64)
+        - package for debian (ppc64el)
+        #- package for debian (riscv64)
+        - package for debian (s390x)
+
+publish fedora packages:
+    stage: publish
+    rules:
+        - if: $CI_COMMIT_BRANCH == "develop"
+          variables:
+              CAHUTE_PULP_RPM_REPOSITORY: "$CAHUTE_PULP_RPM_NIGHTLY_REPOSITORY"
+        - if: $CI_COMMIT_TAG
+          variables:
+              CAHUTE_PULP_RPM_REPOSITORY: "$CAHUTE_PULP_RPM_STABLE_REPOSITORY"
+    image: registry.gitlab.com/cahute/docker-images/pulp-cli:latest
+    before_script:
+        - >
+            pulp config create
+            --base-url "$CAHUTE_PULP_BASE_URL"
+            --username "$CAHUTE_PULP_USERNAME"
+            --password "$CAHUTE_PULP_PASSWORD"
+    script:
+        - |
+          for RPM in build/*.rpm; do
+              pulp rpm content -t package upload \
+                  --file "$RPM" \
+                  --repository "$CAHUTE_PULP_RPM_REPOSITORY" \
+                  --no-publish \
+                  || exit 1
+          done
+        - >
+            pulp rpm publication create
+            --repository "$CAHUTE_PULP_RPM_REPOSITORY"
+    dependencies:
+        - package for fedora (x86_64)
+        - package for fedora (aarch64)
