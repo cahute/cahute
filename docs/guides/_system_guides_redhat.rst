@@ -2,7 +2,7 @@
 
     * - |system-redhat|
       - :ref:`feature-topic-system-redhat`
-      - * :ref:`Using RPM <install-guide-linux-redhat>`
+      - * :ref:`Using DNF <install-guide-linux-redhat-dnf>`
         * :ref:`Using GiteaPC <install-guide-linux-giteapc>`
       - * :ref:`Natively <build-guide-linux-sh>`
 

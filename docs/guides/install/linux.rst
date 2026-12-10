@@ -75,34 +75,97 @@ and install the package:
 |debian| Installing Cahute on Debian and derivatives for local use and development, using APT
 ---------------------------------------------------------------------------------------------
 
-.. warning::
+The Cahute library and command-line utilities can be installed using APT and
+Cahute's Debian repository.
 
-    This method is not yet available; see `#8
-    <https://gitlab.com/cahute/cahute/-/issues/8>`_ for more
-    information.
+Setting up the repository
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    In the mean time, you can use one of the following methods as an
-    alternative:
+.. note::
 
-    * :ref:`install-guide-linux-giteapc`
-    * :ref:`install-guide-linux-other`
+    If you have already set up the Cahute repository, you can skip this
+    section.
 
-.. _install-guide-linux-redhat:
+First, you must ensure that you have the required utilities for the rest of
+this section, by running the following commands::
 
-|redhat| Installing Cahute on RHEL and derivatives for local use and development, using RPM
+    sudo apt-get update
+    sudo apt-get install curl gpg
+
+Then, you need to download the keyring used to sign the repository::
+
+    curl -fsSL https://packages.cahute.org/cahute.asc | sudo gpg --dearmor -o /usr/share/keyrings/cahute.gpg
+
+Finally, you can add the repository in your APT configuration::
+
+    echo "deb [signed-by=/usr/share/keyrings/cahute.gpg] https://packages.cahute.org/pulp/content/cahute/deb stable main" | sudo tee /etc/apt/sources.list.d/cahute.list
+
+.. note::
+
+    You can use the nightly builds, based on the ``develop`` branch, instead
+    of the release builds by replacing ``stable`` with ``nightly``::
+
+        echo "deb [signed-by=/usr/share/keyrings/cahute.gpg] https://packages.cahute.org/pulp/content/cahute/deb nightly main" | sudo tee /etc/apt/sources.list.d/cahute.list
+
+In order to take the new repository into account, you must force a refresh
+of your local package listings::
+
+    sudo apt-get update
+
+Installing the components
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You can install the library for development use by installing the
+``libcahute-dev`` package:
+
+.. parsed-literal::
+
+    sudo apt-get install libcahute-dev
+
+You can also install the command-line utilities using their eponymous packages,
+e.g.::
+
+    sudo apt-get install p7screen
+
+.. _install-guide-linux-redhat-dnf:
+
+|redhat| Installing Cahute on RHEL and derivatives for local use and development, using DNF
 -------------------------------------------------------------------------------------------
 
-.. warning::
+The Cahute library and command-line utilities can be installed using dnf_ and
+Cahute's RPM repository.
 
-    This method is not yet available; see `#85
-    <https://gitlab.com/cahute/cahute/-/issues/85>`_ for more
-    information.
+Setting up the repository
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    In the mean time, you can use one of the following methods as an
-    alternative:
+.. note::
 
-    * :ref:`install-guide-linux-giteapc`
-    * :ref:`install-guide-linux-other`
+    If you have already set up the Cahute repository, you can skip this
+    section.
+
+You can add the repository by using the following command::
+
+    sudo dnf config-manager addrepo --from-repofile=https://packages.cahute.org/pulp/content/cahute/stable/rpm/config.repo
+
+.. note::
+
+    You can use the nightly builds, based on the ``develop`` branch, instead
+    of the release builds by replacing ``stable`` with ``nightly``::
+
+        sudo dnf config-manager addrepo --from-repofile=https://packages.cahute.org/pulp/content/cahute/nightly/rpm/config.repo
+
+Installing the components
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You can install the library for development use by installing the
+``cahute-devel`` package::
+
+    sudo dnf install cahute-devel
+
+You can also install the command-line utilities using their eponymous packages,
+e.g.::
+
+    sudo dnf install p7screen
 
 .. _install-guide-linux-giteapc:
 
@@ -205,6 +268,7 @@ See :ref:`build-guide-linux` for more information.
 .. _pikaur: https://github.com/actionless/pikaur
 .. _GiteaPC: https://git.planet-casio.com/Lephenixnoir/giteapc
 .. _udev: https://wiki.archlinux.org/title/Udev
+.. _dnf: https://en.wikipedia.org/wiki/DNF_(software)
 
 .. |linux| image:: linux.svg
 .. |debian| image:: debian.svg
