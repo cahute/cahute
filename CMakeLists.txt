@@ -39,9 +39,6 @@ set(CAHUTE_CLI_LIBRARY_TYPE "auto" CACHE STRING
     "Which library type should the CLI be built against?")
 set_property(CACHE CAHUTE_CLI_LIBRARY_TYPE PROPERTY STRINGS "auto" "shared" "static")
 
-set(CAHUTE_CLI_PIE OFF CACHE BOOL
-    "Enable compiling the CLI utilities as position-independent executables (PIE)?")
-
 set(CAHUTE_CLI_RUNTIME_DEPS OFF CACHE BOOL
     "Enable installation of runtime dependencies with command-line utilities?")
 
@@ -71,6 +68,9 @@ endif()
 set(CAHUTE_LIBUSB ${_DEFAULT_LIBUSB} CACHE BOOL
     "Enable usage of libusb?")
 
+set(CAHUTE_PIE OFF CACHE BOOL
+    "Enable compiling the static library and CLI utilities as position-independent?")
+
 set(CAHUTE_PKGCONF ON CACHE BOOL
     "Enable installation of pkgconf files?")
 
@@ -99,10 +99,7 @@ set(CAHUTE_SHARED_EXECUTABLE OFF CACHE BOOL
     "Install the shared library with executable permissions?")
 
 set(CAHUTE_STATIC ON CACHE BOOL
-    "Enable compiling the library as position-dependent static?")
-
-set(CAHUTE_STATIC_PIC OFF CACHE BOOL
-    "Enable compiling the library as position-independent static?")
+    "Enable compiling the library as static?")
 
 if(LINUX)
     set(_DEFAULT_UDEV ON)
@@ -167,7 +164,7 @@ endif()
 
 include(CheckTypeSize)
 
-if(CAHUTE_CLI_PIE OR CAHUTE_STATIC_PIC OR CAHUTE_SHARED)
+if(CAHUTE_PIE OR CAHUTE_SHARED)
     include(CheckPIESupported)
 
     check_pie_supported()
@@ -240,13 +237,8 @@ if(CAHUTE_CLI_LIBRARY_TYPE STREQUAL "auto")
         set(CLI_CAHUTE_DEP_VAR "CAHUTE_SHARED")
         set(CLI_CAHUTE_DEP "cahute-shared")
     else()
-        if(CAHUTE_CLI_PIE)
-            set(CLI_CAHUTE_DEP_VAR "CAHUTE_STATIC_PIC")
-            set(CLI_CAHUTE_DEP "cahute-static-pic")
-        else()
-            set(CLI_CAHUTE_DEP_VAR "CAHUTE_STATIC")
-            set(CLI_CAHUTE_DEP "cahute-static")
-        endif()
+        set(CLI_CAHUTE_DEP_VAR "CAHUTE_STATIC")
+        set(CLI_CAHUTE_DEP "cahute-static")
 
         if(NOT ${${CLI_CAHUTE_DEP_VAR}})
             message(FATAL_ERROR
@@ -258,9 +250,6 @@ if(CAHUTE_CLI_LIBRARY_TYPE STREQUAL "auto")
 elseif(CAHUTE_CLI_LIBRARY_TYPE STREQUAL "shared")
     set(CLI_CAHUTE_DEP_VAR "CAHUTE_SHARED")
     set(CLI_CAHUTE_DEP "cahute-shared")
-elseif(CAHUTE_CLI_PIE)
-    set(CLI_CAHUTE_DEP_VAR "CAHUTE_STATIC_PIC")
-    set(CLI_CAHUTE_DEP "cahute-static-pic")
 else()
     set(CLI_CAHUTE_DEP_VAR "CAHUTE_STATIC")
     set(CLI_CAHUTE_DEP "cahute-static")
@@ -643,7 +632,7 @@ add_custom_command(
     VERBATIM
 )
 
-if(CAHUTE_SHARED OR CAHUTE_STATIC_PIC)
+if(CAHUTE_SHARED OR (CAHUTE_PIE AND CAHUTE_STATIC))
     add_library(cahute-pic OBJECT ${LIB_SOURCES})
     set_property(TARGET cahute-pic PROPERTY POSITION_INDEPENDENT_CODE ON)
     add_dependencies(cahute-pic cahute-headers cahute-version-data)
@@ -654,7 +643,7 @@ if(CAHUTE_SHARED OR CAHUTE_STATIC_PIC)
         ${LIB_COMPILE_DEFS})
 endif()
 
-if(CAHUTE_STATIC)
+if(CAHUTE_STATIC AND NOT CAHUTE_PIE)
     add_library(cahute-pdc OBJECT ${LIB_SOURCES})
     add_dependencies(cahute-pdc cahute-headers cahute-version-data)
     target_include_directories(cahute-pdc PRIVATE
@@ -667,7 +656,12 @@ endif()
 set(CAHUTE_PKGCONF_PROVIDES "")
 
 if(CAHUTE_STATIC)
-    add_library(cahute-static STATIC $<TARGET_OBJECTS:cahute-pdc>)
+    if(CAHUTE_PIE)
+        add_library(cahute-static STATIC $<TARGET_OBJECTS:cahute-pic>)
+    else()
+        add_library(cahute-static STATIC $<TARGET_OBJECTS:cahute-pdc>)
+    endif()
+
     set_target_properties(cahute-static PROPERTIES OUTPUT_NAME "cahute-static")
 
     if(CAHUTE_PKGCONF)
@@ -683,27 +677,6 @@ if(CAHUTE_STATIC)
     endif()
 
     install(TARGETS cahute-static
-        ARCHIVE
-            COMPONENT lib_dev)
-endif()
-
-if(CAHUTE_STATIC_PIC)
-    add_library(cahute-static-pic STATIC $<TARGET_OBJECTS:cahute-pic>)
-    set_target_properties(cahute-static-pic PROPERTIES OUTPUT_NAME "cahute-static-pic")
-
-    if(CAHUTE_PKGCONF)
-        configure_file(misc/cahute-static-pic.pc.in misc/cahute-static-pic.pc ESCAPE_QUOTES @ONLY)
-
-        install(
-            FILES ${CMAKE_CURRENT_BINARY_DIR}/misc/cahute-static-pic.pc
-            DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
-            COMPONENT lib_dev
-            RENAME "cahute-${PROJECT_VERSION_PUBLIC}-static-pic.pc"
-        )
-        list(APPEND CAHUTE_PKGCONF_PROVIDES "cahute-${PROJECT_VERSION_PUBLIC}-static-pic")
-    endif()
-
-    install(TARGETS cahute-static-pic
         ARCHIVE
             COMPONENT lib_dev)
 endif()
@@ -781,7 +754,7 @@ if(CAHUTE_CLI_CAS)
         cli/common.c
         cli/options.c
     )
-    if(CAHUTE_CLI_PIE)
+    if(CAHUTE_PIE)
         set_property(TARGET CaS PROPERTY POSITION_INDEPENDENT_CODE ON)
     endif()
     target_link_libraries(CaS PRIVATE ${CLI_LIBRARIES})
@@ -801,7 +774,7 @@ if(CAHUTE_CLI_P7)
         cli/common.c
         cli/options.c
     )
-    if(CAHUTE_CLI_PIE)
+    if(CAHUTE_PIE)
         set_property(TARGET p7 PROPERTY POSITION_INDEPENDENT_CODE ON)
     endif()
     target_link_libraries(p7 PRIVATE ${CLI_LIBRARIES})
@@ -831,7 +804,7 @@ if(CAHUTE_CLI_P7OS)
         cli/options.c
         "${CMAKE_CURRENT_BINARY_DIR}/cli/fxremote-update.exe.bin.c"
     )
-    if(CAHUTE_CLI_PIE)
+    if(CAHUTE_PIE)
         set_property(TARGET p7os PROPERTY POSITION_INDEPENDENT_CODE ON)
     endif()
     target_link_libraries(p7os PRIVATE ${CLI_LIBRARIES})
@@ -851,7 +824,7 @@ if(CAHUTE_CLI_P7SCREEN)
         cli/common.c
         cli/options.c
     )
-    if(CAHUTE_CLI_PIE)
+    if(CAHUTE_PIE)
         set_property(TARGET p7screen PROPERTY POSITION_INDEPENDENT_CODE ON)
     endif()
     target_link_libraries(p7screen PRIVATE
@@ -876,7 +849,7 @@ if(CAHUTE_CLI_XFER9860)
         cli/common.c
         cli/options.c
     )
-    if(CAHUTE_CLI_PIE)
+    if(CAHUTE_PIE)
         set_property(TARGET xfer9860 PROPERTY POSITION_INDEPENDENT_CODE ON)
     endif()
     target_link_libraries(xfer9860 PRIVATE ${CLI_LIBRARIES})
@@ -1170,10 +1143,6 @@ if(CAHUTE_STATIC)
     # We want to remove the +x bit on the static libraries.
     list(APPEND CPACK_RPM_LIB_DEV_USER_FILELIST
         "%attr(0644, root, root) ${CMAKE_INSTALL_FULL_LIBDIR}/libcahute-static.a")
-endif()
-if(CAHUTE_STATIC_PIC)
-    list(APPEND CPACK_RPM_LIB_DEV_USER_FILELIST
-        "%attr(0644, root, root) ${CMAKE_INSTALL_FULL_LIBDIR}/libcahute-static-pic.a")
 endif()
 
 if(CAHUTE_UDEV)

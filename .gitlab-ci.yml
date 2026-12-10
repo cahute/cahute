@@ -40,8 +40,8 @@ stages:
             expand: true
         CMAKE_INSTALL_PREFIX: "/usr"
         CAHUTE_APPSTREAM: "ON"
-        CAHUTE_CLI_PIE: "ON"
         CAHUTE_INSTALL_UDEVDIR: "/usr/lib/udev"
+        CAHUTE_PIE: "ON"
         CAHUTE_SHARED: "ON"
         CAHUTE_UDEV: "ON"
         CAHUTE_UDEV_GROUP: "dialout"
@@ -52,8 +52,8 @@ stages:
         CMAKE_BUILD_TYPE: "RelWithDebInfo"
         CMAKE_INSTALL_PREFIX: "/usr"
         CAHUTE_APPSTREAM: "ON"
-        CAHUTE_CLI_PIE: "ON"
         CAHUTE_INSTALL_UDEVDIR: "/usr/lib/udev"
+        CAHUTE_PIE: "ON"
         CAHUTE_SHARED: "ON"
         CAHUTE_SHARED_EXECUTABLE: "ON"
         CAHUTE_UDEV: "ON"
@@ -68,7 +68,7 @@ stages:
     extends: .build
     variables:
         CMAKE_INSTALL_PREFIX: "/usr"
-        CAHUTE_CLI_PIE: "ON"
+        CAHUTE_PIE: "ON"
         CAHUTE_SHARED: "ON"
         CAHUTE_UDEV: "ON"
         CAHUTE_UDEV_GROUP: "uucp"
