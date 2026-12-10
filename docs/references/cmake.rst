@@ -125,10 +125,6 @@ The following variables are specific to Cahute.
     * :c:macro:`CAHUTE_GIT_TAGGED`;
     * :c:macro:`CAHUTE_GIT_DIRTY`.
 
-    If the source directory is a git repository and the current commit
-    is not tagged, the version of the packages will have a nightly/git suffix,
-    e.g. ``+git20261103.ab26741``.
-
     This is enabled by default.
 
 .. _cmake-ref-setting-cahute-install-udevdir:
@@ -155,6 +151,20 @@ The following variables are specific to Cahute.
 
     This is enabled by default on `platforms libusb support
     <libusb features_>`_.
+
+.. _cmake-ref-setting-cahute-nightly:
+
+``CAHUTE_NIGHTLY``
+    Whether to produce nightly packages.
+
+    If enabled, the version of the packages will have a nightly/git suffix,
+    e.g. ``+git20261103.ab26741``, and packages depending on each other will
+    require the exact same version, instead of the same version or later.
+
+    This requires :ref:`CAHUTE_GIT <cmake-ref-setting-cahute-git>` to be
+    enabled, and the source directory to be a git repository.
+
+    This is disabled by default.
 
 .. _cmake-ref-setting-cahute-pie:
 

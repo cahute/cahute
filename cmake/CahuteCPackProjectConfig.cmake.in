@@ -10,21 +10,24 @@ set(PROJECT_VERSION_PUBLIC "@PROJECT_VERSION_PUBLIC@")
 # * shlibs file for Debian packages as a template variable.
 set(CAHUTE_PACKAGE_DEPENDENCY ">= ${PROJECT_VERSION}")
 
-if(@CAHUTE_GIT@)
+# Beware: nightly packages can be produced from tagged commits.
+if(@CAHUTE_NIGHTLY@)
     include("@CMAKE_CURRENT_SOURCE_DIR@/cmake/CahuteVersionData.cmake")
     cahute_get_git_info("@CMAKE_CURRENT_SOURCE_DIR@" "${PROJECT_VERSION}")
 
-    if(DEFINED CAHUTE_GIT_COMMIT
-       AND NOT "${CAHUTE_GIT_COMMIT}" STREQUAL ""
-       AND NOT CAHUTE_GIT_TAGGED)
-        string(SUBSTRING "${CAHUTE_GIT_COMMIT}" 0 7 SHORT_COMMIT)
-        set(PROJECT_VERSION
-            "${PROJECT_VERSION}+git${CAHUTE_GIT_DATE}.${SHORT_COMMIT}")
-
-        # Snapshot packages must only be installed with packages built
-        # from the same commit.
-        set(CAHUTE_PACKAGE_DEPENDENCY "= ${PROJECT_VERSION}")
+    if(NOT DEFINED CAHUTE_GIT_COMMIT OR "${CAHUTE_GIT_COMMIT}" STREQUAL "")
+        message(FATAL_ERROR
+            "CAHUTE_NIGHTLY is enabled, but git commit could not be "
+            "retrieved.")
     endif()
+
+    string(SUBSTRING "${CAHUTE_GIT_COMMIT}" 0 7 SHORT_COMMIT)
+    set(PROJECT_VERSION
+        "${PROJECT_VERSION}+git${CAHUTE_GIT_DATE}.${SHORT_COMMIT}")
+
+    # Snapshot packages must only be installed with packages built
+    # from the same commit.
+    set(CAHUTE_PACKAGE_DEPENDENCY "= ${PROJECT_VERSION}")
 endif()
 
 # Override the variables defined in the main CMake config with the new values.

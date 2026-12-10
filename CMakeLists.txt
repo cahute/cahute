@@ -68,6 +68,13 @@ endif()
 set(CAHUTE_LIBUSB ${_DEFAULT_LIBUSB} CACHE BOOL
     "Enable usage of libusb?")
 
+set(CAHUTE_NIGHTLY OFF CACHE BOOL
+    "Produce nightly packages?")
+
+if(CAHUTE_NIGHTLY AND NOT CAHUTE_GIT)
+    message(FATAL_ERROR "CAHUTE_NIGHTLY requires CAHUTE_GIT to be enabled.")
+endif()
+
 set(CAHUTE_PIE OFF CACHE BOOL
     "Enable compiling the static library and CLI utilities as position-independent?")
 
