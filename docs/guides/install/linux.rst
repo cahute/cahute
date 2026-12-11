@@ -22,8 +22,12 @@ the following packages on the `Archlinux User Repository`_:
     Alternative package based on the latest development version, i.e.
     latest commit on the ``develop`` branch of the Git repository.
 
-In order to install any of them, you can pop up your favourite pacman frontend
-and install the package:
+Installing the components
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You can install the library and utilities by installing either package
+using your favourite pacman frontend. For example, with the ``cahute``
+package:
 
 * Using paru_::
 
@@ -33,14 +37,34 @@ and install the package:
 
     pikaur -S cahute
 
-Once installed, it is recommended to add your user to the ``uucp`` group,
-for access to serial and USB devices, by running the following command
-**as root**::
+Getting user access to the USB devices
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    usermod -a -G uucp <your-username>
+.. note::
 
-Then, you must restart your session, either by logging off and on again, or
-by rebooting. You should then have access to the device!
+    This section only applies if your distribution uses udev_.
+    If you don't know if it does, it likely does.
+
+Your user can obtain access to the connected serial and USB devices by being
+a member of the ``uucp`` group. You can view the groups associated with your
+user on the current session by using the ``id`` command, e.g.::
+
+    $ id
+    uid=1000(john.cahute) gid=1000(john.cahute) groups=1000(john.cahute),uucp(986),...
+
+If ``uucp`` is not in your list of groups, you can make your user a member
+of it as an additional group with the following command::
+
+    sudo usermod -a -G uucp <your username>
+
+For example, if your username is ``john.cahute``, the command will be the
+following::
+
+    sudo usermod -a -G uucp john.cahute
+
+Then you must restart your session, either by rebooting your computer or
+logging off then back onto the computer. You can check whether your user
+has been added to the group successfully by running the ``id`` command again.
 
 .. _install-guide-linux-aur-mingw:
 
@@ -59,8 +83,12 @@ on the `Archlinux User Repository`_:
     Alternative package based on the latest development version, i.e.
     latest commit on the ``develop`` branch of the Git repository.
 
-In order to install any of them, you can pop up your favourite pacman frontend
-and install the package:
+Installing the components
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You can install the library and utilities by installing either package
+using your favourite pacman frontend. For example, with the ``mingw-w64-cahute``
+package:
 
 * Using paru_::
 
@@ -127,6 +155,35 @@ e.g.::
 
     sudo apt-get install p7screen
 
+Getting user access to the USB devices
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. note::
+
+    This section only applies if your distribution uses udev_.
+    If you don't know if it does, it likely does.
+
+Your user can obtain access to the connected serial and USB devices by being
+a member of the ``dialout`` group. You can view the groups associated with your
+user on the current session by using the ``id`` command, e.g.::
+
+    $ id
+    uid=1000(john.cahute) gid=1000(john.cahute) groups=1000(john.cahute),dialout(20),...
+
+If ``dialout`` is not in your list of groups, you can make your user a member
+of it as an additional group with the following command::
+
+    sudo usermod -a -G dialout <your username>
+
+For example, if your username is ``john.cahute``, the command will be the
+following::
+
+    sudo usermod -a -G dialout john.cahute
+
+Then you must restart your session, either by rebooting your computer or
+logging off then back onto the computer. You can check whether your user
+has been added to the group successfully by running the ``id`` command again.
+
 .. _install-guide-linux-redhat-dnf:
 
 |redhat| Installing Cahute on RHEL and derivatives for local use and development, using DNF
@@ -167,6 +224,35 @@ e.g.::
 
     sudo dnf install p7screen
 
+Getting user access to the USB devices
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. note::
+
+    This section only applies if your distribution uses udev_.
+    If you don't know if it does, it likely does.
+
+Your user can obtain access to the connected serial and USB devices by being
+a member of the ``dialout`` group. You can view the groups associated with your
+user on the current session by using the ``id`` command, e.g.::
+
+    $ id
+    uid=1000(john.cahute) gid=1000(john.cahute) groups=1000(john.cahute),dialout(18),...
+
+If ``dialout`` is not in your list of groups, you can make your user a member
+of it as an additional group with the following command::
+
+    sudo usermod -a -G dialout <your username>
+
+For example, if your username is ``john.cahute``, the command will be the
+following::
+
+    sudo usermod -a -G dialout john.cahute
+
+Then you must restart your session, either by rebooting your computer or
+logging off then back onto the computer. You can check whether your user
+has been added to the group successfully by running the ``id`` command again.
+
 .. _install-guide-linux-giteapc:
 
 |lephe| Installing Cahute on any Linux distribution for local use and development, using GiteaPC
@@ -198,7 +284,7 @@ by running the following command:
 
         giteapc install cahute/cahute@\ |version|\ :debug
 
-Within the installation guides, you may see a warning such as the following:
+Within the installation logs, you may see a warning such as the following:
 
 .. code-block:: text
 
