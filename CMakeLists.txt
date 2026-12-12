@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 project(
     cahute
-    VERSION 0.6
+    VERSION 0.7
     DESCRIPTION "Communication and file format handling tools for CASIO calculators"
     HOMEPAGE_URL "https://cahute.org/"
     LANGUAGES C

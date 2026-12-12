@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent / "_ext"))
 
 project = "Cahute"
-version = "0.6"
+version = "0.7"
 copyright = "2024-2026, Thomas Touhey"
 author = "Thomas Touhey"
 
