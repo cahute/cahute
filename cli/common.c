@@ -82,9 +82,9 @@ extern void print_banner(char const *name) {
         );
 #else
     /* We only want to display a Git commit if the version is not tagged. */
-    if (info->cahute_info_flags
-        & (CAHUTE_INFO_FLAG_GIT | CAHUTE_INFO_FLAG_GIT_TAGGED)
-              == CAHUTE_INFO_FLAG_GIT)
+    if ((info->cahute_info_flags
+         & (CAHUTE_INFO_FLAG_GIT | CAHUTE_INFO_FLAG_GIT_TAGGED))
+        == CAHUTE_INFO_FLAG_GIT)
         fprintf(
             stderr,
             " (git commit %s%s on %s)",
