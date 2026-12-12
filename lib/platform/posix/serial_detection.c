@@ -80,7 +80,7 @@ cahute_posix_detect_serial(
                     || !all_numbers(&dr->d_name[4]))
                 && (strncmp(dr->d_name, "cuan", 4)
                     || !all_numbers(&dr->d_name[4]))
-                && (strncmp(dr->d_name, "dty", 4)
+                && (strncmp(dr->d_name, "dty", 3)
                     || !all_numbers(&dr->d_name[3]))
                 && (strncmp(dr->d_name, "ttyUSB", 6)
                     || !all_numbers(&dr->d_name[6])))
