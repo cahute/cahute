@@ -966,7 +966,8 @@ set(CPACK_SOURCE_GENERATOR "TGZ")
 set(
     CPACK_SOURCE_IGNORE_FILES
     "\\.git" "/build/" ".*~$" "\\.envrc" "\\.pre-commit-config\\.yaml"
-    "\\.tool-versions" "\\.clang-format" "__pycache__" "\\.gitlab-ci.yml"
+    "\\.tool-versions" "\\.clang-format" "__pycache__" "\\.ruff_cache"
+    "\\.gitlab-ci.yml"
     "_CPack" "/docs/"
 )
 
