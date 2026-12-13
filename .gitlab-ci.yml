@@ -81,15 +81,6 @@ stages:
 .build (mingw-w64):
     extends: .build
 
-.build docs:
-    stage: build
-    image: registry.gitlab.com/cahute/docker-images/sphinx:latest
-    script:
-        - sphinx-build -M html docs docs/_build
-    artifacts:
-        paths:
-            - docs/_build/html
-
 .package for debian:
     stage: package
     rules:
@@ -122,17 +113,6 @@ stages:
     artifacts:
         paths:
             - build/*.rpm
-
-.publish docs:
-    stage: publish
-    image: registry.gitlab.com/cahute/docker-images/rsync:latest
-    before_script:
-        - chmod 400 "$SSH_PRIVATE_KEY"
-        - ssh-add "$SSH_PRIVATE_KEY"
-    script:
-        - rsync -Prlt --delete docs/_build/html/ $UPLOAD_PATH
-    dependencies:
-        - build docs
 
 # ---
 # 'lint' stage jobs.
@@ -237,22 +217,25 @@ build (m68k-amigaos):
     before_script:
         - apt-get update -y && apt-get install -y python3
 
-build next docs:
-    extends: .build docs
+build docs:
+    stage: build
+    image: registry.gitlab.com/cahute/docker-images/sphinx:latest
     rules:
         - if: $CI_COMMIT_BRANCH == "develop"
+          variables:
+            IS_PREVIEW: "y"
         - if: $CI_COMMIT_TAG
         - if: $CI_PIPELINE_SOURCE == "merge_request_event"
           changes:
           - "docs/**/*"
           - ".gitlab-ci.yml"
-    variables:
-        IS_PREVIEW: "y"
-
-build release docs:
-    extends: .build docs
-    rules:
-        - if: $CI_COMMIT_TAG
+          variables:
+            IS_PREVIEW: "y"
+    script:
+        - sphinx-build -M html docs docs/_build
+    artifacts:
+        paths:
+            - docs/_build/html
 
 # ---
 # 'package' stage jobs.
@@ -376,24 +359,23 @@ lint fedora packages:
 # 'publish' stage jobs.
 # ---
 
-publish next docs:
-    extends: .publish docs
+publish docs:
+    stage: publish
+    image: registry.gitlab.com/cahute/docker-images/rsync:latest
     rules:
         - if: $CI_COMMIT_BRANCH == "develop"
+          variables:
+              UPLOAD_PATH: "$CAHUTE_NEXT_UPLOAD_PATH"
         - if: $CI_COMMIT_TAG
-    variables:
-        UPLOAD_PATH: "$CAHUTE_NEXT_UPLOAD_PATH"
+          variables:
+              UPLOAD_PATH: "$CAHUTE_DOCS_UPLOAD_PATH"
+    before_script:
+        - chmod 400 "$SSH_PRIVATE_KEY"
+        - ssh-add "$SSH_PRIVATE_KEY"
+    script:
+        - rsync -Prlt --delete docs/_build/html/ $UPLOAD_PATH
     dependencies:
-        - build next docs
-
-publish release docs:
-    extends: .publish docs
-    rules:
-        - if: $CI_COMMIT_TAG
-    variables:
-        UPLOAD_PATH: "$CAHUTE_DOCS_UPLOAD_PATH"
-    dependencies:
-        - build release docs
+        - build docs
 
 publish source:
     stage: publish
