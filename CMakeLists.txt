@@ -215,8 +215,10 @@ endif()
 
 if(CAHUTE_CLI_RUNTIME_DEPS AND DEFINED CMAKE_GET_RUNTIME_DEPENDENCIES_PLATFORM)
     set(INSTALL_RUNTIME_DEPS ON)
+    set(CLI_RUNTIME_DEPENDENCY_SET RUNTIME_DEPENDENCY_SET cli)
 else()
     set(INSTALL_RUNTIME_DEPS OFF)
+    set(CLI_RUNTIME_DEPENDENCY_SET "")
 endif()
 
 if(USE_SDL)
@@ -791,7 +793,7 @@ if(CAHUTE_CLI_CAS)
     target_compile_definitions(CaS PRIVATE ${CLI_COMPILE_DEFS})
 
     install(TARGETS CaS
-        RUNTIME_DEPENDENCY_SET cli
+        ${CLI_RUNTIME_DEPENDENCY_SET}
         RUNTIME
             COMPONENT cli_cas)
 endif()
@@ -811,7 +813,7 @@ if(CAHUTE_CLI_P7)
     target_compile_definitions(p7 PRIVATE ${CLI_COMPILE_DEFS})
 
     install(TARGETS p7
-        RUNTIME_DEPENDENCY_SET cli
+        ${CLI_RUNTIME_DEPENDENCY_SET}
         RUNTIME
             COMPONENT cli_p7)
 endif()
@@ -841,7 +843,7 @@ if(CAHUTE_CLI_P7OS)
     target_compile_definitions(p7os PRIVATE ${CLI_COMPILE_DEFS})
 
     install(TARGETS p7os
-        RUNTIME_DEPENDENCY_SET cli
+        ${CLI_RUNTIME_DEPENDENCY_SET}
         RUNTIME
             COMPONENT cli_p7os)
 endif()
@@ -866,7 +868,7 @@ if(CAHUTE_CLI_P7SCREEN)
     target_compile_definitions(p7screen PRIVATE ${CLI_COMPILE_DEFS})
 
     install(TARGETS p7screen
-        RUNTIME_DEPENDENCY_SET cli
+        ${CLI_RUNTIME_DEPENDENCY_SET}
         RUNTIME
             COMPONENT cli_p7screen)
 endif()
@@ -886,7 +888,7 @@ if(CAHUTE_CLI_XFER9860)
     target_compile_definitions(xfer9860 PRIVATE ${CLI_COMPILE_DEFS})
 
     install(TARGETS xfer9860
-        RUNTIME_DEPENDENCY_SET cli
+        ${CLI_RUNTIME_DEPENDENCY_SET}
         RUNTIME
             COMPONENT cli_xfer9860)
 endif()
