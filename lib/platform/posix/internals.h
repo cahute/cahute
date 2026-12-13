@@ -36,7 +36,7 @@
 #include <sys/stat.h>
 #include <sys/select.h>
 
-#if CMAKE_PLATFORM_LINUX && HAVE_LINUX_SERIAL_H
+#if defined(CMAKE_PLATFORM_LINUX) && defined(HAVE_LINUX_SERIAL_H)
 # include <linux/serial.h>
 #endif
 
