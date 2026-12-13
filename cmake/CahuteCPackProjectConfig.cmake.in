@@ -1,8 +1,3 @@
-if(DEFINED CPACK_SOURCE_INSTALLED_DIRECTORIES)
-    set(CPACK_PACKAGING_INSTALL_PREFIX "")
-    return()
-endif()
-
 set(PROJECT_VERSION "@PROJECT_VERSION@")
 set(PROJECT_VERSION_PUBLIC "@PROJECT_VERSION_PUBLIC@")
 
@@ -39,8 +34,15 @@ if(@CAHUTE_NIGHTLY@)
     set(CAHUTE_PACKAGE_DEPENDENCY "= ${PROJECT_VERSION}")
 endif()
 
-# Override the variables defined in the main CMake config with the new values.
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+
+if(DEFINED CPACK_SOURCE_INSTALLED_DIRECTORIES)
+    set(CPACK_PACKAGING_INSTALL_PREFIX "")
+    set(CPACK_PACKAGE_FILE_NAME "@PROJECT_NAME@-${PROJECT_VERSION}")
+    return()
+endif()
+
+# Override the variables defined in the main CMake config with the new values.
 set(CPACK_PACKAGE_FILE_NAME
     "${CPACK_PACKAGE_NAME}-${CPACK_PACKAGE_VERSION}-${CPACK_SYSTEM_NAME}")
 

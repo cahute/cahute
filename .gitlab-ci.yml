@@ -245,16 +245,28 @@ package source:
     stage: package
     rules:
         - if: $CI_COMMIT_BRANCH == "develop"
+          variables:
+              CAHUTE_NIGHTLY: "ON"
         - if: $CI_COMMIT_TAG
+          variables:
+              CAHUTE_NIGHTLY: "OFF"
         - if: $CI_PIPELINE_SOURCE == "merge_request_event"
           changes:
           - ".gitlab-ci.yml"
+          variables:
+              CAHUTE_NIGHTLY: "ON"
     image: registry.gitlab.com/cahute/docker-images/package-source:latest
     script:
         - >
             cmake -B build -S .
-            -DCAHUTE_CLI=OFF -DCAHUTE_GIT=OFF -DCAHUTE_LIBUSB=OFF
-            -DCAHUTE_PKGCONF=OFF -DCAHUTE_SDL=OFF -DCAHUTE_UDEV=OFF
+            -DCAHUTE_CLI=OFF
+            -DCAHUTE_GIT=ON
+            -DCAHUTE_LIBUSB=OFF
+            -DCAHUTE_NIGHTLY="$CAHUTE_NIGHTLY"
+            -DCAHUTE_NIGHTLY_DATE="$CI_PIPELINE_CREATED_AT"
+            -DCAHUTE_PKGCONF=OFF
+            -DCAHUTE_SDL=OFF
+            -DCAHUTE_UDEV=OFF
         - cpack --config build/CPackSourceConfig.cmake
     dependencies: []
     artifacts:
