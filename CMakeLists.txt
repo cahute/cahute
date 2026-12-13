@@ -585,9 +585,10 @@ endif()
 add_compile_definitions(
     SIZEOF_SIZE_T=${SIZEOF_SIZE_T}
     SIZEOF_UINTPTR_T=${SIZEOF_UINTPTR_T}
-    HAVE_LINUX_SERIAL_H=${HAVE_LINUX_SERIAL_H}
-    HAVE_DDK_NTDDSCSI_H=${HAVE_DDK_NTDDSCSI_H}
 )
+if(HAVE_LINUX_SERIAL_H)
+    add_compile_definitions(HAVE_LINUX_SERIAL_H=1)
+endif()
 
 # ---
 # "cahute-headers" target.
