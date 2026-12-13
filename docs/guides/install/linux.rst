@@ -202,14 +202,14 @@ Setting up the repository
 
 You can add the repository by using the following command::
 
-    sudo dnf config-manager addrepo --from-repofile=https://packages.cahute.org/pulp/content/cahute/stable/rpm/config.repo
+    sudo dnf config-manager addrepo --from-repofile=https://packages.cahute.org/pulp/content/cahute/stable/rpm/config.repo --save-filename=cahute-stable.repo
 
 .. note::
 
     You can use the nightly builds, based on the ``develop`` branch, instead
     of the release builds by replacing ``stable`` with ``nightly``::
 
-        sudo dnf config-manager addrepo --from-repofile=https://packages.cahute.org/pulp/content/cahute/nightly/rpm/config.repo
+        sudo dnf config-manager addrepo --from-repofile=https://packages.cahute.org/pulp/content/cahute/nightly/rpm/config.repo --save-filename=cahute-nightly.repo
 
 Installing the components
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -223,6 +223,18 @@ You can also install the command-line utilities using their eponymous packages,
 e.g.::
 
     sudo dnf install p7screen
+
+On your first time installing either package, you may have a message akin
+to the following::
+
+    Importing OpenPGP key 0x7BF407FD:
+     UserID     : "Cahute Packages <security@cahute.org>"
+     Fingerprint: C9B4538AEA4CDAE9850AACFF3B3B037D7BF407FD
+     From       : https://packages.cahute.org/pulp/content/cahute/stable/rpm/repodata/repomd.xml.key
+    Is this ok [y/N]:
+
+This GPG key is only used for the repositories on ``packages.cahute.org``;
+to continue the installation process, you must enter ``y``, then press Enter.
 
 Getting user access to the USB devices
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
