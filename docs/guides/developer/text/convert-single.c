@@ -1,4 +1,4 @@
-/* Compile using: gcc convert-simple.c `pkg-config cahute --cflags --libs`. */
+/* Compile using: gcc convert-simple.c `pkg-config cahute-<ver> --cflags --libs`. */
 
 #include <stdint.h>
 #include <cahute.h>

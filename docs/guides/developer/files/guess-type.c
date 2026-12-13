@@ -1,4 +1,4 @@
-/* Compile using: gcc guess-type.c `pkg-config cahute --cflags --libs`. */
+/* Compile using: gcc guess-type.c `pkg-config cahute-<ver> --cflags --libs`. */
 
 #include <stdio.h>
 #include <cahute.h>

@@ -40,7 +40,7 @@ building with Cahute:
 Using pkg-config
 ~~~~~~~~~~~~~~~~
 
-Cahute defines the ``cahute`` pkg-config configuration. Therefore:
+Cahute defines the |shared_pkg| pkg-config configuration. Therefore:
 
 * You can obtain the compilation flags by running the following command:
 

@@ -1,4 +1,4 @@
-/* Compile using: gcc convert-multi-in.c `pkg-config cahute --cflags --libs`. */
+/* Compile using: gcc convert-multi-in.c `pkg-config cahute-<ver> --cflags --libs`. */
 
 #include <stdio.h>
 #include <string.h>
